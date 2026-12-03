@@ -16,6 +16,7 @@
                 "${workspaceFolder}\\completeJet\\completeJet.c",
                 "${workspaceFolder}\\completeJet\\jet.c",
                 "${workspaceFolder}\\geometry\\triangle.c",
+                "${workspaceFolder}\\game\\game.c",
                 "C:\\raylib\\raylib\\src\\libraylib.a",
                 "-lopengl32",
                 "-lgdi32",

@@ -9,3 +9,5 @@ typedef struct Player{
 }Player;
 
 Player* buildPlayer(char* name);
+void showPlayerStats(Player* player, int offsetX, int offsetY);
+void drawPlayerSpeed(CompleteJet *c_jet, int offsetX, int offsetY, int fontSize);

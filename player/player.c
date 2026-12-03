@@ -1,6 +1,8 @@
 #include "player.h"
+#include "raylib.h"
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 Player* buildPlayer(char* name){
     Player *newPlayer = (Player*)malloc(sizeof(Player));
@@ -13,3 +15,43 @@ Player* buildPlayer(char* name){
     return newPlayer;
 }
 
+
+
+void showPlayerStats(Player* player, int offsetX, int offsetY){
+    const int fontSize = 22;
+    const int downSpace = fontSize + 3;
+
+    int totSpeed = player->completeJet.speed.x * player->completeJet.speed.x + player->completeJet.speed.y * player->completeJet.speed.y;
+    DrawRectangle(SCREEN_WIDTH / 2 - offsetX, SCREEN_HEIGHT / 2 - offsetY, 225, 120, RED);
+    DrawRectangle(SCREEN_WIDTH / 2 - offsetX + 5, SCREEN_HEIGHT / 2 - offsetY + 5, 215, 110, BLACK);
+    drawPlayerSpeed(&player->completeJet, SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8, fontSize);
+    DrawText(TextFormat("Y pos: %.2f", player->completeJet.position.y), SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace, fontSize, RED);
+    DrawText(TextFormat("Y pos: %.2f", player->completeJet.position.y), SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace * 2, fontSize, RED);
+    DrawText(TextFormat("Y pos: %.2f", player->completeJet.position.y), SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace * 3, fontSize, RED);
+
+    /*
+    DrawText(TextFormat("Y pos: %.2f", player1->completeJet.position.y), 20, 10, 30, RED);
+            DrawText(TextFormat("X pos: %.2f", player1->completeJet.position.x), 20, 40, 30, RED);
+            DrawText(TextFormat("Y spd: %.2f", player1->completeJet.speed.y), 20, 70, 30, GREEN);
+            DrawText(TextFormat("X spd: %.2f", player1->completeJet.speed.x), 20, 100, 30, GREEN);
+            DrawText(TextFormat("P2 hp: %d/%d", player2->completeJet.resistenzaAttuale, player2->completeJet.resistenzaTot), 50, 200, 30, PURPLE);
+            DrawText(TextFormat("%.2f", player1->completeJet.weight), 20, SCREEN_HEIGHT - 20, 30, ORANGE);
+            drawTotSpeed(&player1->completeJet);*/
+}
+
+void drawPlayerSpeed(CompleteJet *c_jet, int offsetX, int offsetY, int fontSize){
+    float tot_speed = sqrt((c_jet->speed.x * c_jet->speed.x) + (c_jet->speed.y * c_jet->speed.y));
+
+    if(tot_speed <= c_jet->stallSpeed)
+        DrawText(TextFormat("spd: %.1f",tot_speed), offsetX, offsetY, fontSize, MAROON);
+    else if(tot_speed <= c_jet->jet.wings.perfect_turn_speed * 0.55)
+        DrawText(TextFormat("spd: %.1f",tot_speed), offsetX, offsetY, fontSize, RED);
+    else if(tot_speed <= c_jet->jet.wings.perfect_turn_speed * 0.80)
+        DrawText(TextFormat("spd: %.1f",tot_speed), offsetX, offsetY, fontSize, ORANGE);
+    else if(tot_speed > c_jet->jet.wings.perfect_turn_speed * 0.80 && tot_speed < c_jet->jet.wings.perfect_turn_speed * 0.95 )
+        DrawText(TextFormat("spd: %.1f",tot_speed), offsetX, offsetY, fontSize, YELLOW);
+    else if(tot_speed >= c_jet->jet.wings.perfect_turn_speed * 0.95 && tot_speed <= c_jet->jet.wings.perfect_turn_speed * 1.05)
+        DrawText(TextFormat("spd: %.1f",tot_speed), offsetX, offsetY, fontSize, GREEN);
+    else if(tot_speed > c_jet->jet.wings.perfect_turn_speed * 1.05)
+        DrawText(TextFormat("spd: %.1f",tot_speed), offsetX, offsetY, fontSize, BLUE);
+}

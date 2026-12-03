@@ -5,6 +5,9 @@
 #include "completeJet/jet.h"
 #include "geometry/triangle.h"
 #include "jetParts/jetParts.h"
+#include "game/game.h"
+
+#include <stdlib.h>
 
 #define FRONT 1
 #define BACKWARD -1
@@ -15,34 +18,6 @@
 
 
 /*
-CompleteJet *builCompleteJetPtr(char *name, Triangolo *t, Engine *e, Airframe *a, Gun *g, Wings *w, int offset_x, int offset_y){
-    //ISTANZION UN C_JET
-    CompleteJet *c_jet = malloc(sizeof(CompleteJet));
-
-    //COMPONENTI DEL JET
-    Jet *j = malloc(sizeof(Jet));
-    strcpy(c_jet->j->name, name);
-    j->engine = e;
-    j->airframe = a;
-    j->gun = g;
-    j->wings = w;
-
-    //DATI DEL JET
-    c_jet->j = j;
-    c_jet->peso = e->peso + a->peso + g->peso + w->peso;
-    c_jet->direzione_degree = START_DIRECTION;
-    c_jet->speed.x = 0;
-    c_jet->speed.y = 0;
-    c_jet->position.x = screenWidth / 2 - offset_x;
-    c_jet->position.y = screenHeight / 2 - offset_y;
-    c_jet->accellerazione_per_frame =  8.0f * (c_jet->j->engine->potenza / c_jet->peso);
-    c_jet->stall_speed = c_jet->peso / 15;
-    c_jet->numero_proiettili_in_campo = 0;
-    c_jet->resistenza_tot = c_jet->j->engine->resistenza + c_jet->j->airframe->resistenza + c_jet->j->wings->resistenza;
-    c_jet->resistenza_attuale = c_jet->resistenza_tot;
-
-    return c_jet;
-}
 
 void builCompleteJetNemicoPtr(char *name, CompleteJet *c_jet, Engine *e, Airframe *a, Gun *g, Wings *w, int offset_x, int offset_y){
     //COMPONENTI DEL JET
@@ -104,10 +79,6 @@ char checkIfIsOutOfScreen(Vector2 position){
     return 0;
 }
 
-
-
-
-
 void resetta_gioco(CompleteJet *c_jet, Triangolo *t){
     c_jet->directionDegree = START_DIRECTION;
     c_jet->position.x = SCREEN_WIDTH / 2;
@@ -122,26 +93,6 @@ void resetta_gioco(CompleteJet *c_jet, Triangolo *t){
 
     c_jet->numAliveProjectile = 0;
 }
-
-/*
-void resetta_gioco_nemico(CompleteJet *c_jet, Triangolo *t, int offset_x, int offset_y){
-    c_jet->direzione_degree = START_DIRECTION;
-    c_jet->position.x = screenWidth / 2 - offset_x;
-    c_jet->position.y = screenHeight / 2 - offset_y;
-    c_jet->speed.x = 0;
-    c_jet->speed.y = 0;
-    c_jet->resistenza_attuale = c_jet->resistenza_tot;
-    inizializzaTriangle(c_jet, t, 10);
-
-    for(int i = 0; i < c_jet->numero_proiettili_in_campo; i++)
-        free(c_jet->proiettili_in_campo[i]);
-
-    c_jet->numero_proiettili_in_campo = 0;
-}
-
-
-}*/
-
 
 
 char checkInVita(CompleteJet *c_jet){
@@ -222,6 +173,14 @@ int main(){
     Player *player1 = buildPlayer("gianfranco");
     player1->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2}, 10), 0, 0);
 
+    Player *player2 = buildPlayer("gianfranco");
+    player2->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30}, 10), 0, 30);
+
+    Game game;
+    game.curretMaxPlayer = 2;
+    game.players[0] = player1;
+    game.players[1] = player2;
+
     while(!WindowShouldClose()){
         BeginDrawing();
             ClearBackground(BLACK);
@@ -231,6 +190,12 @@ int main(){
             if(IsKeyDown(KEY_A)) virare(&player1->completeJet, &player1->completeJet.triangolo, -1);
             if(IsKeyDown(KEY_SPACE)){sparaProiettile(&player1->completeJet); DrawText(TextFormat("n.b: %d", player1->completeJet.numAliveProjectile), 20, 300, 30, YELLOW);}
             
+            if(IsKeyDown(KEY_KP_5)) rallenta(&player2->completeJet);
+            if(IsKeyDown(KEY_KP_8)) accellera(&player2->completeJet);
+            if(IsKeyDown(KEY_KP_6)) virare(&player2->completeJet, &player2->completeJet.triangolo, 1);
+            if(IsKeyDown(KEY_KP_4)) virare(&player2->completeJet, &player2->completeJet.triangolo, -1);
+            if(IsKeyDown(KEY_SPACE)){sparaProiettile(&player2->completeJet); DrawText(TextFormat("n.b: %d", player2->completeJet.numAliveProjectile), 20, 300, 30, YELLOW);}
+
             if(IsKeyDown(KEY_R)){
                 resetta_gioco(&player1->completeJet, &player1->completeJet.triangolo);
             }
@@ -240,17 +205,16 @@ int main(){
             updateComJetPos(&player1->completeJet);
             updateTrianglePos(&player1->completeJet.triangolo, player1->completeJet.speed, player1->completeJet.position);
             ricarica(&player1->completeJet);
+
+            updateComJetPos(&player2->completeJet);
+            updateTrianglePos(&player2->completeJet.triangolo, player2->completeJet.speed, player2->completeJet.position);
+            ricarica(&player2->completeJet);
             
+
+            
+
 /*
-            if(checkInVita(c_nemico_jet_ptr) == 0){
-                checkCollisionBullets(c_nemico_jet_ptr, c_jet_ptr);
-                disegnaTriangolo(t_nemico_ptr);
-                DrawCircle(c_jet_ptr->position.x, c_jet_ptr->position.y, 10, RED);
-                DrawCircle(c_nemico_jet_ptr->position.x, c_nemico_jet_ptr->position.y, 10, RED);
-                aggiornaPosizione(c_nemico_jet_ptr, t_nemico_ptr);
-            }else{
-                DrawText("HAI VINTO", 200, screenHeight/2, 100, RED);
-            }
+            
 */
 
             /*if(player1->completeJet.position.y >= (float)SCREEN_HEIGHT - 10 || player1->completeJet.position.x <= 0 + 10)
@@ -264,7 +228,12 @@ int main(){
                 for(int i = 0; i < MAX_ALIVE_BULLETS; i++){
                     if(player1->completeJet.proiettiliInCampo[i].alive == true){
                         updateBulletPos(&player1->completeJet.proiettiliInCampo[i]);
+
+                        bulletCollisions(&game);
+
                         disegnaProiettile(&player1->completeJet.proiettiliInCampo[i]);
+
+
 
                         if(checkIfIsOutOfScreen(player1->completeJet.proiettiliInCampo[i].position) == OUT_OF_SCREEN){
                             deallocateBullet(&player1->completeJet, &player1->completeJet.proiettiliInCampo[i]);
@@ -273,16 +242,27 @@ int main(){
                 }
             }
             
+            if(player2->completeJet.resistenzaAttuale <= 0){
+                //free(player2);
+                DrawText("HAI VINTO", SCREEN_WIDTH /2, SCREEN_HEIGHT /2, 100, RED);
+            }
+
+            showPlayerStats(player1, 0, 0);
+                
             
+
+
 
             //DrawText(TextFormat("E_hp: %d", c_nemico_jet_ptr->resistenza_attuale), 450, 10, 30, RED);
             DrawText(TextFormat("Y pos: %.2f", player1->completeJet.position.y), 20, 10, 30, RED);
             DrawText(TextFormat("X pos: %.2f", player1->completeJet.position.x), 20, 40, 30, RED);
             DrawText(TextFormat("Y spd: %.2f", player1->completeJet.speed.y), 20, 70, 30, GREEN);
             DrawText(TextFormat("X spd: %.2f", player1->completeJet.speed.x), 20, 100, 30, GREEN);
+            DrawText(TextFormat("P2 hp: %d/%d", player2->completeJet.resistenzaAttuale, player2->completeJet.resistenzaTot), 50, 200, 30, PURPLE);
             DrawText(TextFormat("%.2f", player1->completeJet.weight), 20, SCREEN_HEIGHT - 20, 30, ORANGE);
             drawTotSpeed(&player1->completeJet);
             disegnaTriangolo(&player1->completeJet.triangolo);
+            disegnaTriangolo(&player2->completeJet.triangolo);
             //DrawText(TextFormat("enm spd: %.2f",sqrt(c_nemico_jet_ptr->speed.y * c_nemico_jet_ptr->speed.y) + (c_nemico_jet_ptr->speed.x * c_nemico_jet_ptr->speed.x)), 20, 400, 30, ORANGE);
             
         EndDrawing();
