@@ -181,10 +181,12 @@ int main(){
     game.players[0] = player1;
     game.players[1] = player2;
 
+    bool airBrakesOn = false;
+
     while(!WindowShouldClose()){
         BeginDrawing();
             ClearBackground(BLACK);
-            if(IsKeyDown(KEY_S)) rallenta(&player1->completeJet);
+            if(IsKeyDown(KEY_S)) {rallenta(&player1->completeJet); airBrakesOn = true;}
             if(IsKeyDown(KEY_W)) accellera(&player1->completeJet);
             if(IsKeyDown(KEY_D)) virare(&player1->completeJet, &player1->completeJet.triangolo, 1);
             if(IsKeyDown(KEY_A)) virare(&player1->completeJet, &player1->completeJet.triangolo, -1);
@@ -247,7 +249,7 @@ int main(){
                 DrawText("HAI VINTO", SCREEN_WIDTH /2, SCREEN_HEIGHT /2, 100, RED);
             }
 
-            showPlayerStats(player1, 0, 0);
+            showPlayerStats(player1, SCREEN_WIDTH / 2, 0, airBrakesOn);
                 
             
 
@@ -264,7 +266,7 @@ int main(){
             disegnaTriangolo(&player1->completeJet.triangolo);
             disegnaTriangolo(&player2->completeJet.triangolo);
             //DrawText(TextFormat("enm spd: %.2f",sqrt(c_nemico_jet_ptr->speed.y * c_nemico_jet_ptr->speed.y) + (c_nemico_jet_ptr->speed.x * c_nemico_jet_ptr->speed.x)), 20, 400, 30, ORANGE);
-            
+            airBrakesOn = false;
         EndDrawing();
         //----------------------------------------------------------------------------------
     }

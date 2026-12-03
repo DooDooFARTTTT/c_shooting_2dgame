@@ -17,7 +17,7 @@ Player* buildPlayer(char* name){
 
 
 
-void showPlayerStats(Player* player, int offsetX, int offsetY){
+void showPlayerStats(Player* player, int offsetX, int offsetY, bool airBrakesOn){
     const int fontSize = 22;
     const int downSpace = fontSize + 3;
 
@@ -25,9 +25,21 @@ void showPlayerStats(Player* player, int offsetX, int offsetY){
     DrawRectangle(SCREEN_WIDTH / 2 - offsetX, SCREEN_HEIGHT / 2 - offsetY, 225, 120, RED);
     DrawRectangle(SCREEN_WIDTH / 2 - offsetX + 5, SCREEN_HEIGHT / 2 - offsetY + 5, 215, 110, BLACK);
     drawPlayerSpeed(&player->completeJet, SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8, fontSize);
-    DrawText(TextFormat("Y pos: %.2f", player->completeJet.position.y), SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace, fontSize, RED);
-    DrawText(TextFormat("Y pos: %.2f", player->completeJet.position.y), SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace * 2, fontSize, RED);
-    DrawText(TextFormat("Y pos: %.2f", player->completeJet.position.y), SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace * 3, fontSize, RED);
+
+    if(player->completeJet.jet.gun.ricarica_rimasta <= 0){
+        DrawText("Ready", SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace, fontSize, GREEN);
+    }else{
+        DrawText(TextFormat("reload: %.0fms", player->completeJet.jet.gun.ricarica_rimasta), SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace, fontSize, RED);
+    }
+
+    if(airBrakesOn){
+        DrawText("brakes: ON", SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace * 2, fontSize, RED);
+    }else{
+        DrawText("brakes: OFF", SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace * 2, fontSize, GREEN);
+    }
+
+    drawPlayerLifePoint(player, SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace * 3, fontSize);
+
 
     /*
     DrawText(TextFormat("Y pos: %.2f", player1->completeJet.position.y), 20, 10, 30, RED);
@@ -54,4 +66,23 @@ void drawPlayerSpeed(CompleteJet *c_jet, int offsetX, int offsetY, int fontSize)
         DrawText(TextFormat("spd: %.1f",tot_speed), offsetX, offsetY, fontSize, GREEN);
     else if(tot_speed > c_jet->jet.wings.perfect_turn_speed * 1.05)
         DrawText(TextFormat("spd: %.1f",tot_speed), offsetX, offsetY, fontSize, BLUE);
+}
+
+void drawPlayerLifePoint(Player* player, int offsetX, int offsetY, int fontSize){
+    float currentHP = player->completeJet.resistenzaAttuale;
+    float maxHP = player->completeJet.resistenzaTot;
+
+    float percentuale = currentHP / maxHP * 100;
+
+    if(percentuale == 100){
+        DrawText(TextFormat("HP: %.0f", percentuale), offsetX, offsetY, fontSize, BLUE);
+    }else if(percentuale >= 80){
+        DrawText(TextFormat("HP: %.0f", percentuale), offsetX, offsetY, fontSize, GREEN);
+    }else if(percentuale >= 50){
+        DrawText(TextFormat("HP: %.0f", percentuale), offsetX, offsetY, fontSize, YELLOW);
+    }else if(percentuale >= 30){
+        DrawText(TextFormat("HP: %.0f", percentuale), offsetX, offsetY, fontSize, ORANGE);
+    }else{
+        DrawText(TextFormat("HP: %.0f", percentuale), offsetX, offsetY, fontSize, RED);
+    }
 }

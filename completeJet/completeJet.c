@@ -160,3 +160,11 @@ float calcolaResistenza(float speed, float aereodinamicita){
 static inline double conversioneInRadianti(double degree){
     return (degree * PI) / 180;
 }
+
+
+void SonicBoom(CompleteJet* c_jet){
+    float totSpeed = sqrt(c_jet->speed.x * c_jet->speed.x + c_jet->speed.y + c_jet->speed.y);
+    /*if(totSpeed >= 330){
+        DrawRectangle(c_jet->position)
+    }*/
+}
