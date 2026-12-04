@@ -1,8 +1,10 @@
 #include "game.h"
 #include "string.h"
 
-#define GAME_PLAYER_CAP_REACHER 1
-#define STRUCT_PLAYER_CAP_REACHER 2
+const Vector2 OUTERBOX_SIZE = {OUTERBOX_SIZE_X, 120};
+const Vector2 INERBOX_SIZE = {215, 110};
+const Vector2 BOTTOM_LEFT = {OUTERBOX_SIZE_X, SCREEN_HEIGHT};
+const Vector2 BOTTOM_RIGHT = {SCREEN_WIDTH, SCREEN_HEIGHT};
 
 
 Game buildGame(char* gameName, int curretMaxPlayer){
@@ -15,17 +17,68 @@ Game buildGame(char* gameName, int curretMaxPlayer){
 
 int addPlayer(Game* game, Player* player){
     if(game->numPlayer >= MAX_PLAYER){
-        return STRUCT_PLAYER_CAP_REACHER;
+        return STRUCT_PLAYER_CAP_REACHED;
     }
 
     if(game->numPlayer >= game->curretMaxPlayer){
-        return STRUCT_PLAYER_CAP_REACHER;
+        return STRUCT_PLAYER_CAP_REACHED;
     }
 
     game->players[game->numPlayer] = player;
     game->numPlayer++;
 
     return 0;
+}
+
+void showHUDs(Game* game){
+    for(int i = 0; i < game->numPlayer; i++){
+        switch (i){
+        case 0:
+            showHUD(game->players[i], 0, 0);
+            break;
+        case 1:
+            showHUD(game->players[i], 400, 400);
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+void showHUD(Player* player, const int posX, const int posY){
+    Vector2 HUDPerno = {posX - OUTERBOX_SIZE.x / 2, posY - OUTERBOX_SIZE.y / 2};
+    Vector2 TextPerno = {HUDPerno.x - INERBOX_SIZE.x / 2 + 5,  HUDPerno.y - INERBOX_SIZE.y / 2 + 5};
+
+    DrawText(TextFormat("X %.2f   Y %.2f", HUDPerno.x, HUDPerno.y), 0, 0, 30, RED);
+    DrawRectangle(HUDPerno.x - OUTERBOX_SIZE.x / 2, HUDPerno.y - OUTERBOX_SIZE.y / 2, OUTERBOX_SIZE.x, OUTERBOX_SIZE.y, RED);
+    DrawRectangle(HUDPerno.x - INERBOX_SIZE.x / 2, HUDPerno.y - INERBOX_SIZE.y / 2, INERBOX_SIZE.x, INERBOX_SIZE.y, BLACK);
+
+    drawPlayerSpeed(&player->completeJet, TextPerno.x, TextPerno.y, FONT_SIZE);
+    
+
+    if(player->completeJet.jet.gun.ricarica_rimasta <= 0){
+        DrawText("Ready", TextPerno.x, TextPerno.y + DOWNSPACE, FONT_SIZE, GREEN);
+    }else{
+        DrawText(TextFormat("reload: %.0fms", player->completeJet.jet.gun.ricarica_rimasta), TextPerno.x, TextPerno.y + DOWNSPACE, FONT_SIZE, RED);
+    }
+
+    if(player->completeJet.airBraking){
+        DrawText("brakes: ON", TextPerno.x, TextPerno.y + DOWNSPACE * 2, FONT_SIZE, RED);
+    }else{
+        DrawText("brakes: OFF", TextPerno.x, TextPerno.y + DOWNSPACE * 2, FONT_SIZE, GREEN);
+    }
+
+    drawPlayerLifePoint(player, TextPerno.x, TextPerno.y + DOWNSPACE * 3, FONT_SIZE);
+
+
+    /*
+    DrawText(TextFormat("Y pos: %.2f", player1->completeJet.position.y), 20, 10, 30, RED);
+            DrawText(TextFormat("X pos: %.2f", player1->completeJet.position.x), 20, 40, 30, RED);
+            DrawText(TextFormat("Y spd: %.2f", player1->completeJet.speed.y), 20, 70, 30, GREEN);
+            DrawText(TextFormat("X spd: %.2f", player1->completeJet.speed.x), 20, 100, 30, GREEN);
+            DrawText(TextFormat("P2 hp: %d/%d", player2->completeJet.resistenzaAttuale, player2->completeJet.resistenzaTot), 50, 200, 30, PURPLE);
+            DrawText(TextFormat("%.2f", player1->completeJet.weight), 20, SCREEN_HEIGHT - 20, 30, ORANGE);
+            drawTotSpeed(&player1->completeJet);*/
 }
 
 void bulletCollisions(Game* game){

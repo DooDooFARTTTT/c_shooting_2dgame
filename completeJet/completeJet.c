@@ -22,6 +22,7 @@ CompleteJet builCompleteJet(Jet jet, Triangolo triangolo, int offsetX, int offse
     c_jet.numAliveProjectile = 0;
     c_jet.resistenzaTot = jet.engine.resistenza + jet.airframe.resistenza + jet.wings.resistenza;
     c_jet.resistenzaAttuale = c_jet.resistenzaTot;
+    c_jet.airBraking = false;
 
     return c_jet;
 }
@@ -32,7 +33,7 @@ void sparaProiettile(CompleteJet *c_jet){
     }
 
     if(c_jet->numAliveProjectile > MAX_ALIVE_BULLETS){
-        DrawText("max ammo", 20, 300, 30, BLUE);
+        //DrawText("max ammo", 20, 300, 30, BLUE);
         return;
     }
 
@@ -82,14 +83,14 @@ void virare(CompleteJet *c_jet, Triangolo* triangolo, int verso){
     c_jet->speed.y *= 1 - degreeRotated / (FPS * 1);
     rotate_triangolo(triangolo, c_jet->position, c_jet->directionDegree);
 
-    DrawText(TextFormat("Turn capacity: %.4f", degreeRotated), 20, 220, 30, PURPLE);
+    //DrawText(TextFormat("Turn capacity: %.4f", degreeRotated), 20, 220, 30, PURPLE);
 }
 
 void ricarica(CompleteJet *c_jet){
     if(c_jet->jet.gun.ricarica_rimasta > 0)
         c_jet->jet.gun.ricarica_rimasta -= 1000 / FPS;
     
-    DrawText(TextFormat("ricarica: %.2f",c_jet->jet.gun.ricarica_rimasta), 20, 360, 30, GREEN);
+    //DrawText(TextFormat("ricarica: %.2f",c_jet->jet.gun.ricarica_rimasta), 20, 360, 30, GREEN);
 }
 
 //dati i due vettori per riferimento, e la direzione del jet, determina l'accellerazione per i due vettori
@@ -112,11 +113,13 @@ void rallenta(CompleteJet *c_jet){
 //dato UN VETTORE, l'accellerazione per frame, l'aereodinamica e la velocita, calcolo quanto è l'accellerazione per ogni frame
 float calculate_accelleration(float accPerFrame, float aereodinamicita, float speed, char stampa){
     float resistenza = calcolaResistenza(speed, aereodinamicita);
+
+    /*
     if(stampa == 0)
         DrawText(TextFormat("X: %.4f",resistenza), 20, 130, 30, WHITE);
     else
         DrawText(TextFormat("Y: %.4f",resistenza), 20, 160, 30, WHITE);
-
+    */
     if(resistenza > 0)
         return accPerFrame - resistenza;
     return accPerFrame + resistenza;

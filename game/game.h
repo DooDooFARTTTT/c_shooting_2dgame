@@ -2,6 +2,17 @@
 #include "..\player/player.h"
 
 #define MAX_PLAYER 10
+#define GAME_PLAYER_CAP_REACHER 1
+#define STRUCT_PLAYER_CAP_REACHED 2
+#define FONT_SIZE 22
+#define DOWNSPACE (FONT_SIZE + 3)
+#define OUTERBOX_SIZE_X 225
+
+
+extern const Vector2 OUTERBOX_SIZE;
+extern const Vector2 INERBOX_SIZE;
+extern const Vector2 BOTTOM_LEFT;
+extern const Vector2 BOTTOM_RIGHT;
 
 typedef struct Game{
     int curretMaxPlayer;
@@ -10,6 +21,8 @@ typedef struct Game{
     Player* players[10];
 }Game;
 
-
+int addPlayer(Game* game, Player* player);
+void showHUDs(Game* game);
+void showHUD(Player* player, int offsetX, int offsetY);
 void bulletCollisions(Game* game);
 void boh(Proiettile* proiettili, int ownerId, Game* game);

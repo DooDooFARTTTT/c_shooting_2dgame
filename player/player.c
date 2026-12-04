@@ -22,23 +22,23 @@ void showPlayerStats(Player* player, int offsetX, int offsetY, bool airBrakesOn)
     const int downSpace = fontSize + 3;
 
     int totSpeed = player->completeJet.speed.x * player->completeJet.speed.x + player->completeJet.speed.y * player->completeJet.speed.y;
-    DrawRectangle(SCREEN_WIDTH / 2 - offsetX, SCREEN_HEIGHT / 2 - offsetY, 225, 120, RED);
-    DrawRectangle(SCREEN_WIDTH / 2 - offsetX + 5, SCREEN_HEIGHT / 2 - offsetY + 5, 215, 110, BLACK);
-    drawPlayerSpeed(&player->completeJet, SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8, fontSize);
+    DrawRectangle(SCREEN_WIDTH / 2 - offsetX, SCREEN_HEIGHT - 120 - offsetY, 225, 120, RED);
+    DrawRectangle(SCREEN_WIDTH / 2 - offsetX + 5, SCREEN_HEIGHT - 110 - 5  - offsetY, 215, 110, BLACK);
+    drawPlayerSpeed(&player->completeJet, SCREEN_WIDTH / 2 - offsetX + 8,  SCREEN_HEIGHT - 120 - offsetY + 8, fontSize);
 
     if(player->completeJet.jet.gun.ricarica_rimasta <= 0){
-        DrawText("Ready", SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace, fontSize, GREEN);
+        DrawText("Ready", SCREEN_WIDTH / 2 - offsetX + 8,  SCREEN_HEIGHT - 120 + 8 + downSpace, fontSize, GREEN);
     }else{
-        DrawText(TextFormat("reload: %.0fms", player->completeJet.jet.gun.ricarica_rimasta), SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace, fontSize, RED);
+        DrawText(TextFormat("reload: %.0fms", player->completeJet.jet.gun.ricarica_rimasta), SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT - 120 - offsetY + 8 + downSpace, fontSize, RED);
     }
 
     if(airBrakesOn){
-        DrawText("brakes: ON", SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace * 2, fontSize, RED);
+        DrawText("brakes: ON", SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT - 120 - offsetY + 8 + downSpace * 2, fontSize, RED);
     }else{
-        DrawText("brakes: OFF", SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace * 2, fontSize, GREEN);
+        DrawText("brakes: OFF", SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT - 120 - offsetY + 8 + downSpace * 2, fontSize, GREEN);
     }
 
-    drawPlayerLifePoint(player, SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT / 2 - offsetY + 8 + downSpace * 3, fontSize);
+    drawPlayerLifePoint(player, SCREEN_WIDTH / 2 - offsetX + 8, SCREEN_HEIGHT - 120 - offsetY + 8 + downSpace * 3, fontSize);
 
 
     /*

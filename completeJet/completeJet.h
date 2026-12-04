@@ -28,6 +28,8 @@ typedef struct CompleteJet{
     int numAliveProjectile;
     int resistenzaTot;
     int resistenzaAttuale;
+
+    bool airBraking;
 }CompleteJet;
 
 CompleteJet builCompleteJet(Jet jet, Triangolo triangolo, int offsetX, int offsetY);
