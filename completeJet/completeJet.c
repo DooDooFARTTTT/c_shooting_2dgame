@@ -1,4 +1,5 @@
 #include "completeJet.h"
+#include "..\geometry/triangle.h"
 #include "..\jetParts/jetParts.h"
 #include <math.h>
 
@@ -170,4 +171,14 @@ void SonicBoom(CompleteJet* c_jet){
     /*if(totSpeed >= 330){
         DrawRectangle(c_jet->position)
     }*/
+}
+
+void showEngineFlames(CompleteJet* c_jet){
+    int offset = 14;
+    int size = 8;
+
+    Vector2 flamesPos = (Vector2){c_jet->position.x + offset * cos(conversioneInRadianti(c_jet->directionDegree)), c_jet->position.y + offset * sin(conversioneInRadianti(c_jet->directionDegree))};
+    Triangolo flame = buildTriangle(flamesPos, size);
+    rotate_triangolo(&flame, flamesPos, c_jet->directionDegree + 180);
+    disegnaTriangolo(&flame, ORANGE);
 }

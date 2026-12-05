@@ -24,8 +24,8 @@ Triangolo buildTriangle(Vector2 position, int size){
     return t;
 }
 
-void disegnaTriangolo(Triangolo *t){
-    DrawTriangle(t->vertRel, t->baseSxRel, t->baseDxRel, BLUE);
+void disegnaTriangolo(Triangolo *t, Color color){
+    DrawTriangle(t->vertRel, t->baseSxRel, t->baseDxRel, color);
 }
 
 void rotate_triangolo(Triangolo *t, Vector2 position, float directionDegree){

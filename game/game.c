@@ -149,7 +149,12 @@ void drawGameBullets(Game* game){
 
 void drawGameTriangle(Game* game){
     for(int playerId = 0; playerId < game->numPlayer; playerId++){
-        disegnaTriangolo(&game->players[playerId]->completeJet.triangolo);
+        if(game->players[playerId]->completeJet.resistenzaAttuale <= 0){
+            disegnaTriangolo(&game->players[playerId]->completeJet.triangolo, GRAY);
+        }else{
+            disegnaTriangolo(&game->players[playerId]->completeJet.triangolo, BLUE);
+        }
+        
     }
 }
 
