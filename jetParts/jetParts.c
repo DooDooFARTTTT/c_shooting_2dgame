@@ -8,11 +8,13 @@ void buildWings(Wings *wings, float peso, float costo, float resistenza, float t
     wings->perfect_turn_speed = perfectTurnSpd;
 }
 
-void buildEngine(Engine *engine, float peso, float costo, float resistenza, float potenza){
+void buildEngine(Engine *engine, float peso, float costo, float resistenza, float potenza, Color outerFlameColor, Color innerFlameColor){
     engine->peso = peso;
     engine->costo = costo;
     engine->resistenza = resistenza;
     engine->potenza = potenza;
+    engine->outerFlameColor = outerFlameColor;
+    engine->innerFlameColor = innerFlameColor;
 }
 
 void buildAirframe(Airframe *airframe, float peso, float costo, float resistenza, float aereodinamicita, float aereofreno){

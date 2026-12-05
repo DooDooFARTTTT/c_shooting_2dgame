@@ -125,12 +125,12 @@ int main(){
     InitWindow(900, 560, "raylib [core] example - basic window");
     SetTargetFPS(FPS);
 
-    Engine fast1 = {70, 90, 25, 1000};
+    Engine fast1 = {70, 90, 25, 1000, BLUE, SKYBLUE};
     Wings wings1 = {25, 40, 30, 15, 40};
     Airframe dog1 = {45, 25, 90, 10, 200};
     Gun splatter = {15, 20, 4, 100, 500};
     
-    Engine fast_cheat = {70, 90, 25, 20000};
+    Engine fast_cheat = {70, 90, 25, 20000, ORANGE, WHITE};
     Wings wings_cheat = {25, 40, 30, 85, 150};
     Airframe dog_cheat = {45, 25, 90, 5, 20};
     Gun splatter_cheat = {15, 20, 40, 100, 200};
@@ -139,7 +139,7 @@ int main(){
     player1->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2}, 10), 0, 0);
 
     Player *player2 = buildPlayer("Andi");
-    player2->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30}, 10), 0, 30);
+    player2->completeJet = builCompleteJet(buildJet(&fast1, &dog_cheat, &splatter_cheat, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30}, 10), 0, 30);
 
     Game game = {0};
     game.curretMaxPlayer = 2;

@@ -84,8 +84,10 @@ void drawPlayerLifePoint(Player* player, int offsetX, int offsetY, int fontSize)
         DrawText(TextFormat("HP: %.0f", percentuale), offsetX, offsetY, fontSize, YELLOW);
     }else if(percentuale >= 30){
         DrawText(TextFormat("HP: %.0f", percentuale), offsetX, offsetY, fontSize, ORANGE);
-    }else{
+    }else if(percentuale >= 1){
         DrawText(TextFormat("HP: %.0f", percentuale), offsetX, offsetY, fontSize, RED);
+    }else{
+        DrawText("Destroyed", offsetX, offsetY, fontSize, RED);
     }
 }
 

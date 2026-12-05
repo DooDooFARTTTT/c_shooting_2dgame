@@ -182,10 +182,10 @@ void showEngineFlames(CompleteJet* c_jet){
     Vector2 flamesPos = (Vector2){c_jet->position.x + offset * cos(conversioneInRadianti(c_jet->directionDegree)), c_jet->position.y + offset * sin(conversioneInRadianti(c_jet->directionDegree))};
     Triangolo flame = buildTriangle(flamesPos, size);
     rotate_triangolo(&flame, flamesPos, c_jet->directionDegree + 180);
-    disegnaTriangolo(&flame, ORANGE);
+    disegnaTriangolo(&flame, c_jet->jet.engine.outerFlameColor);
 
     Vector2 smallFlamePos = (Vector2){c_jet->position.x + smallerOffset * cos(conversioneInRadianti(c_jet->directionDegree)), c_jet->position.y + smallerOffset * sin(conversioneInRadianti(c_jet->directionDegree))};
     Triangolo smallFlame = buildTriangle(smallFlamePos, smallerSize);
     rotate_triangolo(&smallFlame, smallFlamePos, c_jet->directionDegree + 180);
-    disegnaTriangolo(&smallFlame, WHITE);
+    disegnaTriangolo(&smallFlame, c_jet->jet.engine.innerFlameColor);
 }
