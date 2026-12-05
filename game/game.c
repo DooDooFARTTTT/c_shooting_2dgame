@@ -30,14 +30,47 @@ int addPlayer(Game* game, Player* player){
     return 0;
 }
 
+void spawnPlayer(Game* game){
+    
+
+
+    switch (game->numPlayer){
+    case 1:
+        game->players[0]->completeJet.position = (Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2};
+        game->players[0]->completeJet.directionDegree = 90;
+        game->players[0]->completeJet.triangolo =  buildTriangle(game->players[0]->completeJet.position, 10);
+        break;
+    case 2:
+        game->players[0]->completeJet.position = (Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT - 30};
+        game->players[0]->completeJet.directionDegree = 90;
+        game->players[0]->completeJet.triangolo = buildTriangle(game->players[0]->completeJet.position, 10);
+        rotate_triangolo(&game->players[0]->completeJet.triangolo, game->players[0]->completeJet.position, game->players[0]->completeJet.directionDegree);
+
+        game->players[1]->completeJet.position = (Vector2){SCREEN_WIDTH / 2, 30};
+        game->players[1]->completeJet.directionDegree = 270;
+        game->players[1]->completeJet.triangolo = buildTriangle(game->players[1]->completeJet.position, 10);
+        rotate_triangolo(&game->players[1]->completeJet.triangolo, game->players[1]->completeJet.position, game->players[1]->completeJet.directionDegree);
+        break;
+    case 3:
+        /* code */
+        break;
+    case 4:
+        /* code */
+        break;
+    
+    default:
+        break;
+    }
+}
+
 void showHUDs(Game* game){
     for(int i = 0; i < game->numPlayer; i++){
         switch (i){
         case 0:
-            showHUD(game->players[i], 0, 0);
+            showHUD(game->players[i], BOTTOM_LEFT.x, BOTTOM_LEFT.y);
             break;
         case 1:
-            showHUD(game->players[i], 400, 400);
+            showHUD(game->players[i], BOTTOM_RIGHT.x, BOTTOM_RIGHT.y);
             break;
         default:
             break;
@@ -49,7 +82,8 @@ void showHUD(Player* player, const int posX, const int posY){
     Vector2 HUDPerno = {posX - OUTERBOX_SIZE.x / 2, posY - OUTERBOX_SIZE.y / 2};
     Vector2 TextPerno = {HUDPerno.x - INERBOX_SIZE.x / 2 + 5,  HUDPerno.y - INERBOX_SIZE.y / 2 + 5};
 
-    DrawText(TextFormat("X %.2f   Y %.2f", HUDPerno.x, HUDPerno.y), 0, 0, 30, RED);
+
+    DrawPlayerName(player->name, HUDPerno.x - OUTERBOX_SIZE.x / 2, HUDPerno.y - OUTERBOX_SIZE.y + PLAYER_NAME_SIZE);
     DrawRectangle(HUDPerno.x - OUTERBOX_SIZE.x / 2, HUDPerno.y - OUTERBOX_SIZE.y / 2, OUTERBOX_SIZE.x, OUTERBOX_SIZE.y, RED);
     DrawRectangle(HUDPerno.x - INERBOX_SIZE.x / 2, HUDPerno.y - INERBOX_SIZE.y / 2, INERBOX_SIZE.x, INERBOX_SIZE.y, BLACK);
 
@@ -79,6 +113,10 @@ void showHUD(Player* player, const int posX, const int posY){
             DrawText(TextFormat("P2 hp: %d/%d", player2->completeJet.resistenzaAttuale, player2->completeJet.resistenzaTot), 50, 200, 30, PURPLE);
             DrawText(TextFormat("%.2f", player1->completeJet.weight), 20, SCREEN_HEIGHT - 20, 30, ORANGE);
             drawTotSpeed(&player1->completeJet);*/
+}
+
+void DrawPlayerName(char* name, const int posX, const int posY){
+    DrawText(name,  posX, posY, PLAYER_NAME_SIZE, WHITE);
 }
 
 void bulletCollisions(Game* game){

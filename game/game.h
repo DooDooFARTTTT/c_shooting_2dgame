@@ -7,7 +7,7 @@
 #define FONT_SIZE 22
 #define DOWNSPACE (FONT_SIZE + 3)
 #define OUTERBOX_SIZE_X 225
-
+#define PLAYER_NAME_SIZE 30
 
 extern const Vector2 OUTERBOX_SIZE;
 extern const Vector2 INERBOX_SIZE;
@@ -21,8 +21,11 @@ typedef struct Game{
     Player* players[10];
 }Game;
 
+
 int addPlayer(Game* game, Player* player);
 void showHUDs(Game* game);
 void showHUD(Player* player, int offsetX, int offsetY);
+void DrawPlayerName(char* name, const int posX, const int posY);
 void bulletCollisions(Game* game);
 void boh(Proiettile* proiettili, int ownerId, Game* game);
+void spawnPlayer(Game* game);

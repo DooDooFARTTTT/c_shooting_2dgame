@@ -77,12 +77,14 @@ char checkIfIsOutOfScreen(Vector2 position){
     return 0;
 }
 
+/*OLD
 void resetta_gioco(CompleteJet *c_jet, Triangolo *t){
     c_jet->directionDegree = START_DIRECTION;
     c_jet->position.x = SCREEN_WIDTH / 2;
     c_jet->position.y = SCREEN_HEIGHT / 2;
     c_jet->speed.x = 0;
     c_jet->speed.y = 0;
+    c_jet->resistenzaAttuale = c_jet->resistenzaTot;
 
     c_jet->triangolo = buildTriangle(c_jet->position, 10);
 
@@ -90,6 +92,30 @@ void resetta_gioco(CompleteJet *c_jet, Triangolo *t){
         c_jet->proiettiliInCampo[i].alive = false;
 
     c_jet->numAliveProjectile = 0;
+}*/
+
+void resetta_gioco(Game* game){
+
+    for(int i = 0; i < game->numPlayer; i++){
+        game->players[i]->completeJet.speed =(Vector2){0, 0};
+        game->players[i]->completeJet.resistenzaAttuale = game->players[i]->completeJet.resistenzaTot;
+        
+        int bulletFound = 0;
+        for(int projectile = 0; i < MAX_ALIVE_BULLETS; projectile++){
+            if(game->players[i]->completeJet.proiettiliInCampo[projectile].alive){
+                game->players[i]->completeJet.proiettiliInCampo[projectile].alive = false;
+                bulletFound++;
+            }
+
+            if(bulletFound >= game->players[i]->completeJet.numAliveProjectile){
+                break;
+            }
+        }
+
+        game->players[i]->completeJet.numAliveProjectile = 0;
+    }
+
+    spawnPlayer(game);
 }
 
 
@@ -168,17 +194,18 @@ int main(){
     builCompleteJetNemico("nemico", c_nemico_jet_ptr, &fast1, &dog1, &splatter, &wings1, 0, 100);
     inizializzaTriangle(c_nemico_jet_ptr, t_nemico_ptr, 10);
 */
-    Player *player1 = buildPlayer("gianfranco");
+    Player *player1 = buildPlayer("Lore");
     player1->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2}, 10), 0, 0);
 
-    Player *player2 = buildPlayer("gianfranco");
+    Player *player2 = buildPlayer("Andi");
     player2->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30}, 10), 0, 30);
 
     Game game = {0};
     game.curretMaxPlayer = 2;
     addPlayer(&game, player1);
     addPlayer(&game, player2);
-
+    spawnPlayer(&game);
+    
     while(!WindowShouldClose()){
         BeginDrawing();
             ClearBackground(BLACK);
@@ -188,15 +215,14 @@ int main(){
             if(IsKeyDown(KEY_A)) virare(&player1->completeJet, &player1->completeJet.triangolo, -1);
             if(IsKeyDown(KEY_SPACE)){sparaProiettile(&player1->completeJet); /* DrawText(TextFormat("n.b: %d", player1->completeJet.numAliveProjectile), 20, 300, 30, YELLOW); */}
             
-            if(IsKeyDown(KEY_KP_5)) rallenta(&player2->completeJet);
+            if(IsKeyDown(KEY_KP_5)) {rallenta(&player2->completeJet); player2->completeJet.airBraking = true;} 
             if(IsKeyDown(KEY_KP_8)) accellera(&player2->completeJet);
             if(IsKeyDown(KEY_KP_6)) virare(&player2->completeJet, &player2->completeJet.triangolo, 1);
             if(IsKeyDown(KEY_KP_4)) virare(&player2->completeJet, &player2->completeJet.triangolo, -1);
             if(IsKeyDown(KEY_KP_0)){sparaProiettile(&player2->completeJet); /* DrawText(TextFormat("n.b: %d", player2->completeJet.numAliveProjectile), 20, 300, 30, YELLOW); */}
 
             if(IsKeyDown(KEY_R)){
-                resetta_gioco(&player1->completeJet, &player1->completeJet.triangolo);
-                resetta_gioco(&player2->completeJet, &player2->completeJet.triangolo);
+                resetta_gioco(&game);
             }
 
             
@@ -265,8 +291,10 @@ int main(){
             }
 
             //showPlayerStats(player1, SCREEN_WIDTH / 2, 0, player1->completeJet.airBraking);
-            showHUD(player1, BOTTOM_LEFT.x, BOTTOM_LEFT.y);
-            showHUD(player2, BOTTOM_RIGHT.x, BOTTOM_RIGHT.y);
+            //showHUD(player1, BOTTOM_LEFT.x, BOTTOM_LEFT.y);
+            //showHUD(player2, BOTTOM_RIGHT.x, BOTTOM_RIGHT.y);
+
+            showHUDs(&game);
 
             disegnaTriangolo(&player1->completeJet.triangolo);
             disegnaTriangolo(&player2->completeJet.triangolo);
