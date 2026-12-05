@@ -31,9 +31,6 @@ int addPlayer(Game* game, Player* player){
 }
 
 void spawnPlayer(Game* game){
-    
-
-
     switch (game->numPlayer){
     case 1:
         game->players[0]->completeJet.position = (Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2};
@@ -120,32 +117,77 @@ void DrawPlayerName(char* name, const int posX, const int posY){
 }
 
 void bulletCollisions(Game* game){
-    for(int i = 0; i < game->curretMaxPlayer; i++){
+    for(int i = 0; i < game->numPlayer; i++){
         boh(game->players[i]->completeJet.proiettiliInCampo, i, game);
     }
 }
 
 //hitbox DrawCircle(c_jet_ptr->position.x, c_jet_ptr->position.y, 10, RED);
 
-void boh(Proiettile* proiettili, int ownerId, Game* game){
-    for(int i = 0; i < game->curretMaxPlayer; i++){
-        if(i != ownerId){
-            int bulletFound = 0;
-            for(int j = 0; j < MAX_ALIVE_BULLETS; j++){
-                if((proiettili + j)->alive == true){
-                    bulletFound++;
 
-                    if(CheckCollisionCircles(game->players[i]->completeJet.position, 10, (proiettili + j)->position, (proiettili + j)->size)){
-                        game->players[i]->completeJet.resistenzaAttuale -= 10;
-                        (proiettili + j)->alive = false;
-                    }
+void drawGameBullets(Game* game){
+    for(int playerId = 0; playerId < game->numPlayer; playerId++){
+        Player* player = game->players[playerId];
 
-                    if(bulletFound >= game->players[ownerId]->completeJet.numAliveProjectile){
-                        break;
-                    }
-                }
+        if(player->completeJet.numAliveProjectile <= 0){
+            continue;
+        }
 
+        for(int i = 0; i < MAX_ALIVE_BULLETS; i++){
+            if(player->completeJet.proiettiliInCampo[i].alive == false){
+                continue;
+            }
+            
+            disegnaProiettile(&player->completeJet.proiettiliInCampo[i]);
+
+            if(checkIfIsOutOfScreen(player->completeJet.proiettiliInCampo[i].position) == OUT_OF_SCREEN){
+                deallocateBullet(&player->completeJet, &player->completeJet.proiettiliInCampo[i]);
             }
         }
     }
+}
+
+void drawGameTriangle(Game* game){
+    for(int playerId = 0; playerId < game->numPlayer; playerId++){
+        disegnaTriangolo(&game->players[playerId]->completeJet.triangolo);
+    }
+}
+
+//modificata dall'ai
+void boh(Proiettile* proiettili, int ownerId, Game* game){
+    for(int i = 0; i < game->numPlayer; i++){
+        if(i != ownerId){
+            for(int j = 0; j < MAX_ALIVE_BULLETS; j++){
+                Proiettile* bullet = &proiettili[j];
+                if(bullet->alive){
+                    if(CheckCollisionCircles(game->players[i]->completeJet.position, 10, bullet->position, bullet->size)){
+                        game->players[i]->completeJet.resistenzaAttuale -= 10;
+                        deallocateBullet(&game->players[ownerId]->completeJet, bullet);
+                    }
+                }
+            }
+        }
+    }
+}
+
+void updateGamePositions(Game* game){
+    for(int i = 0; i < game->numPlayer; i++){
+        updateComJetPos(&game->players[i]->completeJet);
+        updateTrianglePos(&game->players[i]->completeJet.triangolo, game->players[i]->completeJet.speed, game->players[i]->completeJet.position);
+        ricarica(&game->players[i]->completeJet);
+
+        for(int bullet = 0; bullet < MAX_ALIVE_BULLETS; bullet++){
+            Proiettile* projectile = &game->players[i]->completeJet.proiettiliInCampo[bullet];
+            if(projectile->alive){
+                updateBulletPos(projectile);
+            }
+        }
+    }
+}
+
+char checkIfIsOutOfScreen(Vector2 position){
+    if(position.x < 0 || position.x > SCREEN_WIDTH || position.y < 0 || position.y > SCREEN_HEIGHT)
+        return OUT_OF_SCREEN;
+
+    return 0;
 }

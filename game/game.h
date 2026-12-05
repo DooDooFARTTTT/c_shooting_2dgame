@@ -8,6 +8,7 @@
 #define DOWNSPACE (FONT_SIZE + 3)
 #define OUTERBOX_SIZE_X 225
 #define PLAYER_NAME_SIZE 30
+#define OUT_OF_SCREEN 67
 
 extern const Vector2 OUTERBOX_SIZE;
 extern const Vector2 INERBOX_SIZE;
@@ -29,3 +30,7 @@ void DrawPlayerName(char* name, const int posX, const int posY);
 void bulletCollisions(Game* game);
 void boh(Proiettile* proiettili, int ownerId, Game* game);
 void spawnPlayer(Game* game);
+void updateGamePositions(Game* game);
+void drawGameBullets(Game* game);
+char checkIfIsOutOfScreen(Vector2 position);
+void drawGameTriangle(Game* game);
