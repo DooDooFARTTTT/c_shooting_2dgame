@@ -160,7 +160,7 @@ int main(){
 
             if(player2->completeJet.resistenzaAttuale > 0){
                 if(IsKeyDown(KEY_KP_5)) {rallenta(&player2->completeJet); player2->completeJet.airBraking = true;} 
-                if(IsKeyDown(KEY_KP_8)) accellera(&player2->completeJet);
+                if(IsKeyDown(KEY_KP_8)) {accellera(&player2->completeJet); showEngineFlames(&player2->completeJet);}
                 if(IsKeyDown(KEY_KP_6)) virare(&player2->completeJet, &player2->completeJet.triangolo, 1);
                 if(IsKeyDown(KEY_KP_4)) virare(&player2->completeJet, &player2->completeJet.triangolo, -1);
                 if(IsKeyDown(KEY_KP_0)){sparaProiettile(&player2->completeJet); /* DrawText(TextFormat("n.b: %d", player2->completeJet.numAliveProjectile), 20, 300, 30, YELLOW); */}
