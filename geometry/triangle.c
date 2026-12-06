@@ -103,7 +103,3 @@ void updateTrianglePos(Triangolo *t, Vector2 speed, Vector2 position){
     t->baseDxRel.y += speed.y / FPS;
 }
 
-//mi sembra ovvio
-static inline double conversioneInRadianti(double degree){
-    return (degree * PI) / 180;
-}

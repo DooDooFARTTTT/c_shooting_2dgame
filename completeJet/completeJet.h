@@ -54,4 +54,3 @@ void updateComJetPos(CompleteJet* c_jet);
 void ricalcolo_gognometrico_velocita(CompleteJet *c_jet, float tot_speed);
 float calcolaResistenza(float speed, float aereodinamicita);
 void showEngineFlames(CompleteJet* c_jet);
-static inline double conversioneInRadianti(double degree);
