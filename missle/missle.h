@@ -1,48 +1,41 @@
 #pragma once
 
 #include "raylib.h"
-#include "..\completeJet/completeJet.h"
+#include "..\geometry/triangle.h"
 
 typedef struct MissleType{
     float accPerFrame;
     float turningCapacity;
     float perfectTurnSpeed;
+    float aereodinamica;
+    int damage;
 
     float ttl;
+    Color colore;
 }MissleType;
 
 typedef struct Missle{
     Vector2 position;
     Vector2 speed;
+    Vector2* targetPos;
     
     float accPerFrame;
     float turningCapacity;
     float perfectTurnSpeed;
     float directionDegree;
+    float aereodinamica;
+    int damage;
 
     float ttl;
+
+    Triangolo triangolo;
+    Color colore;
+
+    bool alive;
 }Missle;
 
-void buildMissleType(MissleType* missleType, float accPerFrame, float turningCapacity, float perfectTurnSpeed, float ttl){
-    missleType->accPerFrame =accPerFrame;
-    missleType->turningCapacity = turningCapacity;
-    missleType->perfectTurnSpeed = perfectTurnSpeed;
-    missleType->ttl = ttl;
-}
-
-Missle buildMissle(CompleteJet* c_jet, MissleType* missleType){
-    Missle newMissle = {0};
-
-    //given by the completedJet
-    newMissle.position = c_jet->position;
-    newMissle.speed = c_jet->speed;
-    newMissle.directionDegree = c_jet->directionDegree;
-
-    //given by the missle type
-    newMissle.accPerFrame = missleType->accPerFrame;
-    newMissle.turningCapacity = missleType->turningCapacity;
-    newMissle.perfectTurnSpeed = missleType->perfectTurnSpeed;
-    newMissle.ttl = missleType->ttl;
-
-    return newMissle;
-}
+void buildMissleType(MissleType* missleType, float accPerFrame, float turningCapacity, float perfectTurnSpeed, int damage, float aereodinamica, float ttl, Color color);
+void buildMissle(Missle* missle, MissleType* missleType, float directionDegree, Vector2 speed, Vector2 position, Vector2* targetPos);
+void disegnaMissle(Missle *missle);
+void updateMisslePos(Missle *missle);
+bool checkMissleHit(Missle* missle);

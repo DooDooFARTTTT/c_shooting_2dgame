@@ -1,9 +1,8 @@
 #include "completeJet.h"
 #include "..\geometry/triangle.h"
 #include "..\jetParts/jetParts.h"
+#include "..\phisic/phisic.h"
 #include <math.h>
-
-
 
 CompleteJet builCompleteJet(Jet jet, Triangolo triangolo, int offsetX, int offsetY){
     CompleteJet c_jet = {0};
@@ -21,6 +20,7 @@ CompleteJet builCompleteJet(Jet jet, Triangolo triangolo, int offsetX, int offse
     c_jet.stallSpeed = c_jet.weight / 15;
     c_jet.directionDegree = START_DIRECTION;
     c_jet.numAliveProjectile = 0;
+    c_jet.numAliveMissles = 0;
     c_jet.resistenzaTot = jet.engine.resistenza + jet.airframe.resistenza + jet.wings.resistenza;
     c_jet.resistenzaAttuale = c_jet.resistenzaTot;
     c_jet.airBraking = false;
@@ -79,7 +79,8 @@ void virare(CompleteJet *c_jet, Triangolo* triangolo, int verso){
         c_jet->directionDegree += degreeRotated;
     else
         c_jet->directionDegree -= degreeRotated;
-    ricalcolo_gognometrico_velocita(c_jet, tot_speed);
+
+    c_jet->speed = gognometricSpeedRecalc(c_jet->directionDegree, tot_speed);
     c_jet->speed.x *= 1 - degreeRotated / (FPS * 1);
     c_jet->speed.y *= 1 - degreeRotated / (FPS * 1);
     rotate_triangolo(triangolo, c_jet->position, c_jet->directionDegree);
@@ -91,7 +92,8 @@ void ricarica(CompleteJet *c_jet){
     if(c_jet->jet.gun.ricarica_rimasta > 0)
         c_jet->jet.gun.ricarica_rimasta -= 1000 / FPS;
     
-    //DrawText(TextFormat("ricarica: %.2f",c_jet->jet.gun.ricarica_rimasta), 20, 360, 30, GREEN);
+    if(c_jet->jet.missleLauncher.ricaricaRimasta > 0)
+        c_jet->jet.missleLauncher.ricaricaRimasta -= 1000 / FPS;    
 }
 
 //dati i due vettori per riferimento, e la direzione del jet, determina l'accellerazione per i due vettori
@@ -100,30 +102,15 @@ void ricarica(CompleteJet *c_jet){
 void accellera(CompleteJet *c_jet){
     float tot_speed = sqrt((c_jet->speed.x * c_jet->speed.x) + (c_jet->speed.y * c_jet->speed.y));
 
-    float accellerazione = calculate_accelleration(c_jet->accPerFrame, c_jet->jet.airframe.aereodinamicita, tot_speed, 0);
+    float accellerazione = calcAccelleration(c_jet->accPerFrame, c_jet->jet.airframe.aereodinamicita, tot_speed);
 
-    c_jet->speed.x -= accellerazione * cos((conversioneInRadianti(c_jet->directionDegree))) / FPS;
-    c_jet->speed.y -= accellerazione * sin((conversioneInRadianti(c_jet->directionDegree))) / FPS;
+    c_jet->speed.x -= accellerazione * cos(c_jet->directionDegree * DEG2RAD) / FPS;
+    c_jet->speed.y -= accellerazione * sin(c_jet->directionDegree * DEG2RAD) / FPS;
 }
 
 void rallenta(CompleteJet *c_jet){
     c_jet->speed.x -= calcolaResistenza(c_jet->speed.x, c_jet->jet.airframe.aereodinamicita) / (c_jet->jet.airframe.aereofreno / 2);
     c_jet->speed.y -= calcolaResistenza(c_jet->speed.y, c_jet->jet.airframe.aereodinamicita) / (c_jet->jet.airframe.aereofreno / 2);
-}
-
-//dato UN VETTORE, l'accellerazione per frame, l'aereodinamica e la velocita, calcolo quanto è l'accellerazione per ogni frame
-float calculate_accelleration(float accPerFrame, float aereodinamicita, float speed, char stampa){
-    float resistenza = calcolaResistenza(speed, aereodinamicita);
-
-    /*
-    if(stampa == 0)
-        DrawText(TextFormat("X: %.4f",resistenza), 20, 130, 30, WHITE);
-    else
-        DrawText(TextFormat("Y: %.4f",resistenza), 20, 160, 30, WHITE);
-    */
-    if(resistenza > 0)
-        return accPerFrame - resistenza;
-    return accPerFrame + resistenza;
 }
 
 void drawTotSpeed(CompleteJet *c_jet){
@@ -148,24 +135,6 @@ void updateComJetPos(CompleteJet* c_jet){
     c_jet->position.y += c_jet->speed.y / FPS;
 }
 
-void ricalcolo_gognometrico_velocita(CompleteJet *c_jet, float tot_speed){
-    float x_speed = -tot_speed * cos((conversioneInRadianti(c_jet->directionDegree)));
-    float y_speed = -tot_speed * sin((conversioneInRadianti(c_jet->directionDegree)));
-    c_jet->speed.x = x_speed;
-    c_jet->speed.y = y_speed;
-}
-
-//Data la velocità di UN VETTORE, e il valore aereodinamico dell'airframe di un jet, ritorna un float di resistenza aereodinamica
-float calcolaResistenza(float speed, float aereodinamicita){
-    return speed * fabs(speed) * (aereodinamicita / 1000.0f);
-}
-
-//mi sembra ovvio
-static inline double conversioneInRadianti(double degree){
-    return (degree * PI) / 180;
-}
-
-
 void SonicBoom(CompleteJet* c_jet){
     float totSpeed = sqrt(c_jet->speed.x * c_jet->speed.x + c_jet->speed.y + c_jet->speed.y);
     /*if(totSpeed >= 330){
@@ -179,13 +148,42 @@ void showEngineFlames(CompleteJet* c_jet){
     int size = 8;
     int smallerSize = 4;
 
-    Vector2 flamesPos = (Vector2){c_jet->position.x + offset * cos(conversioneInRadianti(c_jet->directionDegree)), c_jet->position.y + offset * sin(conversioneInRadianti(c_jet->directionDegree))};
+    Vector2 flamesPos = (Vector2){c_jet->position.x + offset * cos(c_jet->directionDegree * DEG2RAD), c_jet->position.y + offset * sin(c_jet->directionDegree * DEG2RAD)};
     Triangolo flame = buildTriangle(flamesPos, size);
     rotate_triangolo(&flame, flamesPos, c_jet->directionDegree + 180);
     disegnaTriangolo(&flame, c_jet->jet.engine.outerFlameColor);
 
-    Vector2 smallFlamePos = (Vector2){c_jet->position.x + smallerOffset * cos(conversioneInRadianti(c_jet->directionDegree)), c_jet->position.y + smallerOffset * sin(conversioneInRadianti(c_jet->directionDegree))};
+    Vector2 smallFlamePos = (Vector2){c_jet->position.x + smallerOffset * cos(c_jet->directionDegree * DEG2RAD), c_jet->position.y + smallerOffset * sin(c_jet->directionDegree * DEG2RAD)};
     Triangolo smallFlame = buildTriangle(smallFlamePos, smallerSize);
     rotate_triangolo(&smallFlame, smallFlamePos, c_jet->directionDegree + 180);
     disegnaTriangolo(&smallFlame, c_jet->jet.engine.innerFlameColor);
+}
+
+void sparaMissile(CompleteJet* c_jet, Vector2* targetPos){
+    if(c_jet->jet.missleLauncher.ricaricaRimasta > 0){
+        return;
+    }
+
+    if(c_jet->numAliveMissles > MAX_ALIVE_MISSLES){
+        return;
+    }
+
+    for(int i = 0; i < MAX_ALIVE_MISSLES; i++){
+        if(c_jet->missiliInCampo[i].alive == false){
+            buildMissle(&c_jet->missiliInCampo[i], &c_jet->jet.missleLauncher.missleType , c_jet->directionDegree, c_jet->speed, c_jet->position, targetPos);
+
+            c_jet->missiliInCampo[i].alive == true;
+            c_jet->numAliveMissles++;
+            c_jet->jet.missleLauncher.ricaricaRimasta = c_jet->jet.missleLauncher.tempoRicarica;
+            break;
+        }
+    }
+}
+
+void deallocateMissle(CompleteJet* c_jet, Missle *missle){
+    missle->alive = false;
+    
+    *missle = (Missle){0};
+
+    c_jet->numAliveMissles = c_jet->numAliveMissles--;
 }

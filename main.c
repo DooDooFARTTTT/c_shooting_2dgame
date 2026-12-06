@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "player/player.h"
 #include "bullet/bullet.h"
+#include "missle/missle.h"
 #include "completeJet/completeJet.h"
 #include "completeJet/jet.h"
 #include "geometry/triangle.h"
@@ -125,6 +126,9 @@ int main(){
     InitWindow(900, 560, "raylib [core] example - basic window");
     SetTargetFPS(FPS);
 
+    MissleType aim9  = {0};
+    buildMissleType(&aim9, 180, 30, 140, 40, 1, 12000, BLUE);
+
     Engine fast1 = {70, 90, 25, 1000, BLUE, SKYBLUE};
     Wings wings1 = {25, 40, 30, 15, 40};
     Airframe dog1 = {45, 25, 90, 10, 200};
@@ -133,13 +137,16 @@ int main(){
     Engine fast_cheat = {70, 90, 25, 20000, ORANGE, WHITE};
     Wings wings_cheat = {25, 40, 30, 85, 150};
     Airframe dog_cheat = {45, 25, 90, 5, 20};
+    MissleLauncher dogLauncher = {0};
+    buildMissleLauncher(&dogLauncher, 10, 10, 10, &aim9, 5000);
     Gun splatter_cheat = {15, 20, 40, 100, 200};
 
+
     Player *player1 = buildPlayer("Lore");
-    player1->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2}, 10), 0, 0);
+    player1->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &dogLauncher, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2}, 10), 0, 0);
 
     Player *player2 = buildPlayer("Andi");
-    player2->completeJet = builCompleteJet(buildJet(&fast1, &dog_cheat, &splatter_cheat, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30}, 10), 0, 30);
+    player2->completeJet = builCompleteJet(buildJet(&fast1, &dog1, &splatter_cheat, &dogLauncher, &wings1), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30}, 10), 0, 30);
 
     Game game = {0};
     game.curretMaxPlayer = 2;
@@ -155,7 +162,8 @@ int main(){
                 if(IsKeyDown(KEY_W)) {accellera(&player1->completeJet); showEngineFlames(&player1->completeJet);}
                 if(IsKeyDown(KEY_D)) virare(&player1->completeJet, &player1->completeJet.triangolo, 1);
                 if(IsKeyDown(KEY_A)) virare(&player1->completeJet, &player1->completeJet.triangolo, -1);
-                if(IsKeyDown(KEY_SPACE)){sparaProiettile(&player1->completeJet); /* DrawText(TextFormat("n.b: %d", player1->completeJet.numAliveProjectile), 20, 300, 30, YELLOW); */}
+                if(IsKeyDown(KEY_SPACE)) {sparaProiettile(&player1->completeJet); /* DrawText(TextFormat("n.b: %d", player1->completeJet.numAliveProjectile), 20, 300, 30, YELLOW); */}
+                if(IsKeyDown(KEY_LEFT_SHIFT)) sparaMissile(&player1->completeJet, &player2->completeJet.position);
             }
 
             if(player2->completeJet.resistenzaAttuale > 0){
@@ -164,6 +172,7 @@ int main(){
                 if(IsKeyDown(KEY_KP_6)) virare(&player2->completeJet, &player2->completeJet.triangolo, 1);
                 if(IsKeyDown(KEY_KP_4)) virare(&player2->completeJet, &player2->completeJet.triangolo, -1);
                 if(IsKeyDown(KEY_KP_0)){sparaProiettile(&player2->completeJet); /* DrawText(TextFormat("n.b: %d", player2->completeJet.numAliveProjectile), 20, 300, 30, YELLOW); */}
+                if(IsKeyDown(KEY_KP_ENTER)) sparaMissile(&player2->completeJet, &player1->completeJet.position);
             }
 
             if(IsKeyDown(KEY_R))resetta_gioco(&game);
@@ -171,6 +180,7 @@ int main(){
             updateGamePositions(&game);
             bulletCollisions(&game);
             drawGameBullets(&game);
+            drawGameMissles(&game);
             drawGameTriangle(&game);
             showHUDs(&game);
             

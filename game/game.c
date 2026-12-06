@@ -1,5 +1,6 @@
 #include "game.h"
 #include "string.h"
+#include "..\missle/missle.h"
 
 const Vector2 OUTERBOX_SIZE = {OUTERBOX_SIZE_X, 120};
 const Vector2 INERBOX_SIZE = {215, 110};
@@ -124,6 +125,27 @@ void bulletCollisions(Game* game){
 
 //hitbox DrawCircle(c_jet_ptr->position.x, c_jet_ptr->position.y, 10, RED);
 
+void drawGameMissles(Game* game){
+    for(int playerId = 0; playerId < game->numPlayer; playerId++){
+        Player* player = game->players[playerId];
+
+        if(player->completeJet.numAliveMissles <= 0){
+            continue;
+        }
+
+        for(int i = 0; i < MAX_ALIVE_MISSLES; i++){
+            if(player->completeJet.missiliInCampo[i].alive == false){
+                continue;
+            }
+            
+            disegnaMissle(&player->completeJet.missiliInCampo[i]);
+
+            if(checkIfIsOutOfScreen(player->completeJet.missiliInCampo[i].position) == OUT_OF_SCREEN){
+                //deallocateBullet(&player->completeJet, &player->completeJet.missiliInCampo[i]);
+            }
+        }
+    }
+}
 
 void drawGameBullets(Game* game){
     for(int playerId = 0; playerId < game->numPlayer; playerId++){
@@ -175,6 +197,7 @@ void boh(Proiettile* proiettili, int ownerId, Game* game){
     }
 }
 
+
 void updateGamePositions(Game* game){
     for(int i = 0; i < game->numPlayer; i++){
         updateComJetPos(&game->players[i]->completeJet);
@@ -185,6 +208,22 @@ void updateGamePositions(Game* game){
             Proiettile* projectile = &game->players[i]->completeJet.proiettiliInCampo[bullet];
             if(projectile->alive){
                 updateBulletPos(projectile);
+            }
+        }
+
+        for(int missles = 0; missles < MAX_ALIVE_MISSLES; missles++){
+            Missle* missle = &game->players[i]->completeJet.missiliInCampo[missles];
+            if(missle->alive){
+                updateMisslePos(missle);
+                if(checkMissleHit(missle)){
+                    if(i == 0){
+                        game->players[1]->completeJet.resistenzaAttuale -= missle->damage;
+                    }else if(i == 1){
+                        game->players[0]->completeJet.resistenzaAttuale -= missle->damage;
+                    }
+
+                    deallocateMissle(&game->players[i]->completeJet, missle);
+                }
             }
         }
     }

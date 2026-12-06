@@ -32,5 +32,6 @@ void boh(Proiettile* proiettili, int ownerId, Game* game);
 void spawnPlayer(Game* game);
 void updateGamePositions(Game* game);
 void drawGameBullets(Game* game);
+void drawGameMissles(Game* game);
 char checkIfIsOutOfScreen(Vector2 position);
 void drawGameTriangle(Game* game);

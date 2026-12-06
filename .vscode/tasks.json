@@ -7,16 +7,20 @@
             "command": "C:\\raylib\\w64devkit\\bin\\gcc.exe",
             "args": [
                 "-g",
+                "-fdiagnostics-color=always",
+                "-fdiagnostics-show-option",
                 "-I${workspaceFolder}",
                 "-IC:\\raylib\\raylib\\src",
-                "${workspaceFolder}\\main.c",
-                "${workspaceFolder}\\player\\player.c",
-                "${workspaceFolder}\\jetParts\\jetParts.c",
-                "${workspaceFolder}\\bullet\\bullet.c",
-                "${workspaceFolder}\\completeJet\\completeJet.c",
-                "${workspaceFolder}\\completeJet\\jet.c",
-                "${workspaceFolder}\\geometry\\triangle.c",
-                "${workspaceFolder}\\game\\game.c",
+                "main.c",
+                "player\\player.c",
+                "jetParts\\jetParts.c",
+                "bullet\\bullet.c",
+                "completeJet\\completeJet.c",
+                "completeJet\\jet.c",
+                "geometry\\triangle.c",
+                "game\\game.c",
+                "phisic\\phisic.c",
+                "missle\\missle.c",
                 "C:\\raylib\\raylib\\src\\libraylib.a",
                 "-lopengl32",
                 "-lgdi32",
@@ -26,6 +30,11 @@
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
             },
             "problemMatcher": [
                 "$gcc"

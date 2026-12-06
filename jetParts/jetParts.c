@@ -33,3 +33,11 @@ void buildGun(Gun* gun, float peso, float costo, float bulletDamage, float ammo,
     gun->firerate = firerate;
     gun->ricarica_rimasta = 0;
 }
+
+void buildMissleLauncher(MissleLauncher* missLauncher, float peso, float costo, float munizioni, MissleType* missleType, float tempoRicarica){
+    missLauncher->peso = peso;
+    missLauncher->costo = costo;
+    missLauncher->munizioni = munizioni;
+    missLauncher->missleType = *missleType;
+    missLauncher->tempoRicarica = tempoRicarica;
+}

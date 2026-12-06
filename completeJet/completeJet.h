@@ -4,10 +4,12 @@
 #include "jet.h"
 #include "..\bullet/bullet.h"
 #include "..\geometry/triangle.h"
+#include "..\missle/missle.h"
 
 #define START_DIRECTION 90
 #define FPS 60
 #define MAX_ALIVE_BULLETS 100
+#define MAX_ALIVE_MISSLES 8
 
 #define SCREEN_WIDTH 900
 #define SCREEN_HEIGHT 562
@@ -16,6 +18,7 @@ typedef struct CompleteJet{
     Jet jet;
     Triangolo triangolo;
     Proiettile proiettiliInCampo[100];
+    Missle missiliInCampo[8];
     
     Vector2 speed;
     Vector2 position;
@@ -26,6 +29,7 @@ typedef struct CompleteJet{
     float directionDegree;
     
     int numAliveProjectile;
+    int numAliveMissles;
     int resistenzaTot;
     int resistenzaAttuale;
 
@@ -34,7 +38,9 @@ typedef struct CompleteJet{
 
 CompleteJet builCompleteJet(Jet jet, Triangolo triangolo, int offsetX, int offsetY);
 void sparaProiettile(CompleteJet *c_jet);
+void sparaMissile(CompleteJet* c_jet, Vector2* targetPos);
 void deallocateBullet(CompleteJet* c_jet, Proiettile *proiettile);
+void deallocateMissle(CompleteJet* c_jet, Missle *missle);
 void virare(CompleteJet *c_jet, Triangolo *t, int verso);
 void ricarica(CompleteJet *c_jet);
 void accellera(CompleteJet *c_jet);
