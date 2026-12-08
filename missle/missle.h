@@ -3,6 +3,9 @@
 #include "raylib.h"
 #include "..\geometry/triangle.h"
 
+#define MISSLE_EXPLOSION_MS 250
+#define MISSLE_EXPLOSION_RADIUS 14  
+
 typedef struct MissleType{
     float accPerFrame;
     float turningCapacity;
@@ -27,11 +30,13 @@ typedef struct Missle{
     int damage;
 
     float ttl;
+    float animationProgress;
 
     Triangolo triangolo;
     Color colore;
 
     bool alive;
+    bool exploding;
 }Missle;
 
 void buildMissleType(MissleType* missleType, float accPerFrame, float turningCapacity, float perfectTurnSpeed, int damage, float aereodinamica, float ttl, Color color);
@@ -39,3 +44,4 @@ void buildMissle(Missle* missle, MissleType* missleType, float directionDegree, 
 void disegnaMissle(Missle *missle);
 void updateMisslePos(Missle *missle);
 bool checkMissleHit(Missle* missle);
+void explodeMissle(Missle* missle);

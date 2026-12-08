@@ -169,7 +169,7 @@ void sparaMissile(CompleteJet* c_jet, Vector2* targetPos){
     }
 
     for(int i = 0; i < MAX_ALIVE_MISSLES; i++){
-        if(c_jet->missiliInCampo[i].alive == false){
+        if(!c_jet->missiliInCampo[i].alive && !c_jet->missiliInCampo[i].exploding){
             buildMissle(&c_jet->missiliInCampo[i], &c_jet->jet.missleLauncher.missleType , c_jet->directionDegree, c_jet->speed, c_jet->position, targetPos);
 
             c_jet->missiliInCampo[i].alive == true;
@@ -181,9 +181,11 @@ void sparaMissile(CompleteJet* c_jet, Vector2* targetPos){
 }
 
 void deallocateMissle(CompleteJet* c_jet, Missle *missle){
-    missle->alive = false;
-    
-    *missle = (Missle){0};
+    if(missle->alive){
+        c_jet->numAliveMissles--;
+    }
 
-    c_jet->numAliveMissles = c_jet->numAliveMissles--;
+    missle->alive = false;
+    missle->exploding = true;
+    missle->animationProgress = 0;
 }

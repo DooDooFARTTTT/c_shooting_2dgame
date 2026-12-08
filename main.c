@@ -82,7 +82,13 @@ void resetta_gioco(Game* game){
             }
         }
 
-        game->players[i]->completeJet.numAliveProjectile = 0;
+        for(int missleN = 0; missleN < MAX_ALIVE_MISSLES; missleN++){
+            Missle* missle = &game->players[i]->completeJet.missiliInCampo[missleN];
+            *missle = (Missle){0};
+        }
+
+        game->players[i]->completeJet.jet.missleLauncher.ricaricaRimasta = 0;
+        game->players[i]->completeJet.numAliveMissles = 0;
     }
 
     spawnPlayer(game);
@@ -127,10 +133,10 @@ int main(){
     SetTargetFPS(FPS);
 
     MissleType aim9  = {0};
-    buildMissleType(&aim9, 180, 30, 140, 40, 1, 12000, BLUE);
+    buildMissleType(&aim9, 120, 30, 140, 40, 2, 12000, BLUE);
 
-    Engine fast1 = {70, 90, 25, 1000, BLUE, SKYBLUE};
-    Wings wings1 = {25, 40, 30, 15, 40};
+    Engine fast1 = {70, 90, 25, 3000, BLUE, SKYBLUE};
+    Wings wings1 = {25, 40, 30, 35, 90};
     Airframe dog1 = {45, 25, 90, 10, 200};
     Gun splatter = {15, 20, 4, 100, 500};
     
@@ -146,7 +152,7 @@ int main(){
     player1->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &dogLauncher, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2}, 10), 0, 0);
 
     Player *player2 = buildPlayer("Andi");
-    player2->completeJet = builCompleteJet(buildJet(&fast1, &dog1, &splatter_cheat, &dogLauncher, &wings1), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30}, 10), 0, 30);
+    player2->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &dogLauncher, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30}, 10), 0, 30);
 
     Game game = {0};
     game.curretMaxPlayer = 2;

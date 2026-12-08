@@ -96,7 +96,7 @@ void explodePlayer(Player* player, float *animationProgress){
         return;
     }
     float fps = (float)GetFPS();
-    float msPerFrame = (1000 / 60);
+    float msPerFrame = (1000 / fps);
     *animationProgress += msPerFrame;
 
     float explosionRadius = EXPLOSION_RADIUS * (*animationProgress) / 1000;

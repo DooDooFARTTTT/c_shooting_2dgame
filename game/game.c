@@ -129,18 +129,21 @@ void drawGameMissles(Game* game){
     for(int playerId = 0; playerId < game->numPlayer; playerId++){
         Player* player = game->players[playerId];
 
-        if(player->completeJet.numAliveMissles <= 0){
-            continue;
-        }
-
         for(int i = 0; i < MAX_ALIVE_MISSLES; i++){
-            if(player->completeJet.missiliInCampo[i].alive == false){
+            Missle* missle = &player->completeJet.missiliInCampo[i];
+
+            if(missle->exploding){
+                explodeMissle(missle);
                 continue;
             }
-            
-            disegnaMissle(&player->completeJet.missiliInCampo[i]);
 
-            if(checkIfIsOutOfScreen(player->completeJet.missiliInCampo[i].position) == OUT_OF_SCREEN){
+            if(!missle->alive){
+                continue;
+            }
+
+            disegnaMissle(missle);
+
+            if(checkIfIsOutOfScreen(missle->position) == OUT_OF_SCREEN){
                 //deallocateBullet(&player->completeJet, &player->completeJet.missiliInCampo[i]);
             }
         }

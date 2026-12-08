@@ -30,8 +30,8 @@ void disegnaTriangolo(Triangolo *t, Color color){
 
 void rotate_triangolo(Triangolo *t, Vector2 position, float directionDegree){
     Vector2 center = {position.x, position.y};
-    float coseno = cos(conversioneInRadianti(directionDegree - 90));
-    float seno = sin(conversioneInRadianti(directionDegree - 90));
+    float coseno = cos((directionDegree - 90) * DEG2RAD);
+    float seno = sin((directionDegree - 90) * DEG2RAD);
 
     Vector2 vertice = t->vertAbs;
     Vector2 base_sx = t->baseSxAbs;
