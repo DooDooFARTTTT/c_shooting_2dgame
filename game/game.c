@@ -16,6 +16,16 @@ Game buildGame(char* gameName, int curretMaxPlayer){
     newGame.numPlayer = 0;
 }
 
+void gameInit(Game* game, Player* players, int playerNumber){
+    
+    for(int i = 0; i < playerNumber; i++){
+        addPlayer(game, &players[i]);
+    }
+
+    resetta_gioco(game);
+    spawnPlayer(game); 
+}
+
 int addPlayer(Game* game, Player* player){
     if(game->numPlayer >= MAX_PLAYER){
         return STRUCT_PLAYER_CAP_REACHED;
@@ -59,6 +69,32 @@ void spawnPlayer(Game* game){
     default:
         break;
     }
+}
+
+void resetta_gioco(Game* game){
+
+    for(int i = 0; i < game->numPlayer; i++){
+        game->players[i]->completeJet.speed =(Vector2){0, 0};
+        game->players[i]->completeJet.resistenzaAttuale = game->players[i]->completeJet.resistenzaTot;
+        game->players[i]->explosionProgress = 0;
+
+        for(int projectile = 0; projectile < MAX_ALIVE_BULLETS; projectile++){
+            Proiettile* bullet = &game->players[i]->completeJet.proiettiliInCampo[projectile];
+            if(bullet->alive){
+                deallocateBullet(&game->players[i]->completeJet, bullet);
+            }
+        }
+
+        for(int missleN = 0; missleN < MAX_ALIVE_MISSLES; missleN++){
+            Missle* missle = &game->players[i]->completeJet.missiliInCampo[missleN];
+            *missle = (Missle){0};
+        }
+
+        game->players[i]->completeJet.jet.missleLauncher.ricaricaRimasta = 0;
+        game->players[i]->completeJet.numAliveMissles = 0;
+    }
+
+    spawnPlayer(game);
 }
 
 void showHUDs(Game* game){
@@ -199,7 +235,6 @@ void boh(Proiettile* proiettili, int ownerId, Game* game){
         }
     }
 }
-
 
 void updateGamePositions(Game* game){
     for(int i = 0; i < game->numPlayer; i++){

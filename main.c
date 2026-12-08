@@ -7,6 +7,7 @@
 #include "geometry/triangle.h"
 #include "jetParts/jetParts.h"
 #include "game/game.h"
+#include "menu/menu.h"
 
 #include <stdlib.h>
 
@@ -68,31 +69,7 @@ void inizializzaTriangleNemico(CompleteJet *c_jet, Triangolo *t, int size, float
 
 
 
-void resetta_gioco(Game* game){
 
-    for(int i = 0; i < game->numPlayer; i++){
-        game->players[i]->completeJet.speed =(Vector2){0, 0};
-        game->players[i]->completeJet.resistenzaAttuale = game->players[i]->completeJet.resistenzaTot;
-        game->players[i]->explosionProgress = 0;
-
-        for(int projectile = 0; projectile < MAX_ALIVE_BULLETS; projectile++){
-            Proiettile* bullet = &game->players[i]->completeJet.proiettiliInCampo[projectile];
-            if(bullet->alive){
-                deallocateBullet(&game->players[i]->completeJet, bullet);
-            }
-        }
-
-        for(int missleN = 0; missleN < MAX_ALIVE_MISSLES; missleN++){
-            Missle* missle = &game->players[i]->completeJet.missiliInCampo[missleN];
-            *missle = (Missle){0};
-        }
-
-        game->players[i]->completeJet.jet.missleLauncher.ricaricaRimasta = 0;
-        game->players[i]->completeJet.numAliveMissles = 0;
-    }
-
-    spawnPlayer(game);
-}
 
 char checkInVita(CompleteJet *c_jet){
     if(c_jet->resistenzaAttuale <= 0)
@@ -100,33 +77,6 @@ char checkInVita(CompleteJet *c_jet){
 
     return 0;
 }
-
-/*
-//stampa
-char per_colpire(CompleteJet *aereo_puntato, Proiettile *p){
-    Vector2 predizione_posizione;
-    predizione_posizione.x = p->position.x;
-    predizione_posizione.y = p->position.y;
-    float coseno = cos(conversioneInRadianti(p->direction_degree));
-    float seno = sin(conversioneInRadianti(p->direction_degree));
-    
-    while((predizione_posizione.x < screenWidth && predizione_posizione.x > 0) && (predizione_posizione.y < screenHeight && predizione_posizione.y > 0)){
-        predizione_posizione.x += -(2 * coseno);
-        predizione_posizione.y += -(2 * seno);
-        if(CheckCollisionCircles(aereo_puntato->position, 10, predizione_posizione, 5)){
-            DrawText("in mira", 20, 330, 30, RED);
-            return 1;
-        }
-    }
-    return 0;
-}
-
-void spostati_se_bersagliato(CompleteJet *c_nemico_jet, Proiettile *p){
-    if(per_colpire(c_nemico_jet, p) == 1){
-        accellera(c_nemico_jet);
-    }
-}*/
-
 
 int main(){
     InitWindow(900, 560, "raylib [core] example - basic window");
@@ -154,15 +104,41 @@ int main(){
     Player *player2 = buildPlayer("Andi");
     player2->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &dogLauncher, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30}, 10), 0, 30);
 
+    Menu menu = buildMenu();
+
+    //play
+    //modifica aereo
+    //opzioni
+    //modifica nome
+
+    addOption(&menu, buildOption("PLAY"));
+    addOption(&menu, buildOption("YOUR JET"));
+    addOption(&menu, buildOption("OPTIONS"));
+    addOption(&menu, buildOption("PROFILE"));
+
     Game game = {0};
     game.curretMaxPlayer = 2;
     addPlayer(&game, player1);
     addPlayer(&game, player2);
     spawnPlayer(&game);
+
+    bool inMenu = true;
     
     while(!WindowShouldClose()){
-        BeginDrawing();
+        BeginDrawing(); 
             ClearBackground(BLACK);
+
+            if(inMenu){
+                reduceSelectorCoolDown(&menu);
+                displayMenu(&menu);
+                if(IsKeyDown(KEY_PAGE_UP)) moveDown(&menu);
+                if(IsKeyDown(KEY_PAGE_DOWN)) moveUps(&menu);
+                EndDrawing();
+                continue;
+            }
+
+            
+            DrawText(TextFormat("Y pos: %.2f", menu.selectorCoolDown), 20, 10, 30, RED);
             if(player1->completeJet.resistenzaAttuale > 0){
                 if(IsKeyDown(KEY_S)) {rallenta(&player1->completeJet); player1->completeJet.airBraking = true;}
                 if(IsKeyDown(KEY_W)) {accellera(&player1->completeJet); showEngineFlames(&player1->completeJet);}
@@ -170,6 +146,7 @@ int main(){
                 if(IsKeyDown(KEY_A)) virare(&player1->completeJet, &player1->completeJet.triangolo, -1);
                 if(IsKeyDown(KEY_SPACE)) {sparaProiettile(&player1->completeJet); /* DrawText(TextFormat("n.b: %d", player1->completeJet.numAliveProjectile), 20, 300, 30, YELLOW); */}
                 if(IsKeyDown(KEY_LEFT_SHIFT)) sparaMissile(&player1->completeJet, &player2->completeJet.position);
+            
             }
 
             if(player2->completeJet.resistenzaAttuale > 0){

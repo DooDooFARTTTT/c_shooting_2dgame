@@ -21,6 +21,7 @@
                 "game\\game.c",
                 "phisic\\phisic.c",
                 "missle\\missle.c",
+                "menu\\menu.c",
                 "C:\\raylib\\raylib\\src\\libraylib.a",
                 "-lopengl32",
                 "-lgdi32",

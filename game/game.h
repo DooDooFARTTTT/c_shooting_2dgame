@@ -22,16 +22,22 @@ typedef struct Game{
     Player* players[10];
 }Game;
 
-
+Game buildGame(char* gameName, int curretMaxPlayer);
 int addPlayer(Game* game, Player* player);
+void gameInit(Game* game, Player* players, int playerNumber);
+void spawnPlayer(Game* game);
+void resetta_gioco(Game* game);
+
 void showHUDs(Game* game);
 void showHUD(Player* player, int offsetX, int offsetY);
 void DrawPlayerName(char* name, const int posX, const int posY);
+
 void bulletCollisions(Game* game);
 void boh(Proiettile* proiettili, int ownerId, Game* game);
-void spawnPlayer(Game* game);
+
 void updateGamePositions(Game* game);
+char checkIfIsOutOfScreen(Vector2 position);
+
 void drawGameBullets(Game* game);
 void drawGameMissles(Game* game);
-char checkIfIsOutOfScreen(Vector2 position);
 void drawGameTriangle(Game* game);
