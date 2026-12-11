@@ -18,13 +18,13 @@ extern const Vector2 BOTTOM_RIGHT;
 typedef struct Game{
     int curretMaxPlayer;
     int numPlayer;
-    char* gameName;
+    const char* gameName;
     Player* players[10];
 }Game;
 
-Game buildGame(char* gameName, int curretMaxPlayer);
+Game buildGame(const char* gameName, int curretMaxPlayer);
 int addPlayer(Game* game, Player* player);
-void gameInit(Game* game, Player* players, int playerNumber);
+void gameInit(Game* game, Player* players[], int playerNumber);
 void spawnPlayer(Game* game);
 void resetta_gioco(Game* game);
 

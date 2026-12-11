@@ -1,5 +1,4 @@
 #include "game.h"
-#include "string.h"
 #include "..\missle/missle.h"
 
 const Vector2 OUTERBOX_SIZE = {OUTERBOX_SIZE_X, 120};
@@ -8,22 +7,22 @@ const Vector2 BOTTOM_LEFT = {OUTERBOX_SIZE_X, SCREEN_HEIGHT};
 const Vector2 BOTTOM_RIGHT = {SCREEN_WIDTH, SCREEN_HEIGHT};
 
 
-Game buildGame(char* gameName, int curretMaxPlayer){
-    Game newGame;
+Game buildGame(const char* gameName, int curretMaxPlayer){
+    Game newGame = {0};
 
-    strcpy(newGame.gameName, gameName);
+    newGame.gameName = gameName;
     newGame.curretMaxPlayer = curretMaxPlayer;
     newGame.numPlayer = 0;
+    return newGame;
 }
 
-void gameInit(Game* game, Player* players, int playerNumber){
+void gameInit(Game* game, Player* players[], int playerNumber){
     
     for(int i = 0; i < playerNumber; i++){
-        addPlayer(game, &players[i]);
+        addPlayer(game, players[i]);
     }
 
     resetta_gioco(game);
-    spawnPlayer(game); 
 }
 
 int addPlayer(Game* game, Player* player){
@@ -252,6 +251,12 @@ void updateGamePositions(Game* game){
         for(int missles = 0; missles < MAX_ALIVE_MISSLES; missles++){
             Missle* missle = &game->players[i]->completeJet.missiliInCampo[missles];
             if(missle->alive){
+                missle->ttl -= GetFrameTime() * 1000.0f;
+                if(missle->ttl <= 0){
+                    deallocateMissle(&game->players[i]->completeJet, missle);
+                    continue;
+                }
+
                 updateMisslePos(missle);
                 if(checkMissleHit(missle)){
                     if(i == 0){

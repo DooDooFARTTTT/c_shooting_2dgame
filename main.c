@@ -79,7 +79,7 @@ char checkInVita(CompleteJet *c_jet){
 }
 
 int main(){
-    InitWindow(900, 560, "raylib [core] example - basic window");
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "raylib [core] example - basic window");
     SetTargetFPS(FPS);
 
     MissleType aim9  = {0};
@@ -116,11 +116,19 @@ int main(){
     addOption(&menu, buildOption("OPTIONS"));
     addOption(&menu, buildOption("PROFILE"));
 
-    Game game = {0};
-    game.curretMaxPlayer = 2;
+    Game game = buildGame("boh", 2);
+    /*
     addPlayer(&game, player1);
     addPlayer(&game, player2);
     spawnPlayer(&game);
+    */
+
+    Player* players[2];
+    
+    players[0] = player1;
+    players[1] = player2;
+    
+    
 
     bool inMenu = true;
     
@@ -133,10 +141,39 @@ int main(){
                 displayMenu(&menu);
                 if(IsKeyDown(KEY_PAGE_UP)) moveDown(&menu);
                 if(IsKeyDown(KEY_PAGE_DOWN)) moveUps(&menu);
+                if(IsKeyDown(KEY_ENTER)){
+                    switch (menu.optionSelected){
+                    case Play:
+                        gameInit(&game, players, 2);
+                        inMenu = false;
+                        break;
+                    case Garage:
+                        /* code */
+                        break;
+                    case Options:
+                        /* code */
+                        break;
+                    case Profile:
+                        /* code */
+                        break;
+                    
+                    default:
+                        break;
+                    }
+                }
+
+
                 EndDrawing();
                 continue;
             }
 
+            if(IsKeyDown(KEY_F1)){
+                inMenu = true;
+                resetta_gioco(&game);
+                EndDrawing();
+                continue;
+            }
+            if(IsKeyDown(KEY_R))resetta_gioco(&game);
             
             DrawText(TextFormat("Y pos: %.2f", menu.selectorCoolDown), 20, 10, 30, RED);
             if(player1->completeJet.resistenzaAttuale > 0){
@@ -146,7 +183,6 @@ int main(){
                 if(IsKeyDown(KEY_A)) virare(&player1->completeJet, &player1->completeJet.triangolo, -1);
                 if(IsKeyDown(KEY_SPACE)) {sparaProiettile(&player1->completeJet); /* DrawText(TextFormat("n.b: %d", player1->completeJet.numAliveProjectile), 20, 300, 30, YELLOW); */}
                 if(IsKeyDown(KEY_LEFT_SHIFT)) sparaMissile(&player1->completeJet, &player2->completeJet.position);
-            
             }
 
             if(player2->completeJet.resistenzaAttuale > 0){
@@ -158,7 +194,7 @@ int main(){
                 if(IsKeyDown(KEY_KP_ENTER)) sparaMissile(&player2->completeJet, &player1->completeJet.position);
             }
 
-            if(IsKeyDown(KEY_R))resetta_gioco(&game);
+            
 
             updateGamePositions(&game);
             bulletCollisions(&game);

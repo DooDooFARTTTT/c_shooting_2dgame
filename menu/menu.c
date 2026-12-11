@@ -6,7 +6,6 @@ const Vector2 optionSize = {OPTION_SIZE_X, OPTION_SIZE_Y};
 
 Menu buildMenu(){
     Menu newMenu = {0};
-    newMenu.selectorCoolDown = 0;
     return newMenu;
 }
 
@@ -19,9 +18,15 @@ Option buildOption(char* text){
 }
 
 void addOption(Menu* menu, Option option){
+    
+
     menu->options[menu->optionNumber] = option;
     menu->options[menu->optionNumber].id = menu->optionNumber;
     menu->optionNumber++;
+
+    if(menu->optionNumber == 1){
+        menu->options[0].selected = true;
+    }
 }
 
 void displayMenu(Menu* menu){
