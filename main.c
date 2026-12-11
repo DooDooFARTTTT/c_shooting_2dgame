@@ -67,10 +67,6 @@ void inizializzaTriangleNemico(CompleteJet *c_jet, Triangolo *t, int size, float
 }*/
 
 
-
-
-
-
 char checkInVita(CompleteJet *c_jet){
     if(c_jet->resistenzaAttuale <= 0)
         return 1;
@@ -83,7 +79,9 @@ int main(){
     SetTargetFPS(FPS);
 
     MissleType aim9  = {0};
-    buildMissleType(&aim9, 120, 30, 140, 40, 2, 12000, BLUE);
+    MissleType aim9b  = {0};
+    buildMissleType(&aim9, 720, 60, 140, 70, 2, 12000, BLUE);
+    buildMissleType(&aim9b, 720, 60, 140, 70, 2, 12000, GREEN);
 
     Engine fast1 = {70, 90, 25, 3000, BLUE, SKYBLUE};
     Wings wings1 = {25, 40, 30, 35, 90};
@@ -94,7 +92,9 @@ int main(){
     Wings wings_cheat = {25, 40, 30, 85, 150};
     Airframe dog_cheat = {45, 25, 90, 5, 20};
     MissleLauncher dogLauncher = {0};
+    MissleLauncher dogLauncherb = {0};
     buildMissleLauncher(&dogLauncher, 10, 10, 10, &aim9, 5000);
+    buildMissleLauncher(&dogLauncherb, 10, 10, 10, &aim9b, 5000);
     Gun splatter_cheat = {15, 20, 40, 100, 200};
 
 
@@ -102,7 +102,7 @@ int main(){
     player1->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &dogLauncher, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2}, 10), 0, 0);
 
     Player *player2 = buildPlayer("Andi");
-    player2->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &dogLauncher, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30}, 10), 0, 30);
+    player2->completeJet = builCompleteJet(buildJet(&fast_cheat, &dog_cheat, &splatter_cheat, &dogLauncherb, &wings_cheat), buildTriangle((Vector2){SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 30}, 10), 0, 30);
 
     Menu menu = buildMenu();
 

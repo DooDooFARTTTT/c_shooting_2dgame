@@ -11,8 +11,8 @@
 #define MAX_ALIVE_BULLETS 100
 #define MAX_ALIVE_MISSLES 8
 
-#define SCREEN_WIDTH 900    //MEGLIO 1200
-#define SCREEN_HEIGHT 562   //MEGLIO 700
+#define SCREEN_WIDTH 1200    //MEGLIO 1200
+#define SCREEN_HEIGHT 700   //MEGLIO 700
 
 typedef struct CompleteJet{
     Jet jet;

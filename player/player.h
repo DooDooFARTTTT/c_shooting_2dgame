@@ -1,7 +1,7 @@
 #pragma once
 #include "..\completeJet/completeJet.h"
 #define EXPLODE_DURATION_MS 500
-#define EXPLOSION_RADIUS 100
+#define EXPLOSION_RADIUS 200
 
 typedef struct Player{
     char name[64];

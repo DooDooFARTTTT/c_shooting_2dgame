@@ -212,9 +212,23 @@ void drawGameTriangle(Game* game){
         if(game->players[playerId]->completeJet.resistenzaAttuale <= 0){
             disegnaTriangolo(&game->players[playerId]->completeJet.triangolo, GRAY);
         }else{
-            disegnaTriangolo(&game->players[playerId]->completeJet.triangolo, BLUE);
+            switch (playerId)
+            {
+            case 0:
+                disegnaTriangolo(&game->players[playerId]->completeJet.triangolo, BLUE);
+                break;
+            case 1:
+                disegnaTriangolo(&game->players[playerId]->completeJet.triangolo, GREEN);
+                break;
+            case 2:
+                disegnaTriangolo(&game->players[playerId]->completeJet.triangolo, PURPLE);
+                break;
+            
+            default:
+                disegnaTriangolo(&game->players[playerId]->completeJet.triangolo, BLUE);
+                break;
+            }
         }
-        
     }
 }
 

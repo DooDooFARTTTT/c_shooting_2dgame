@@ -9,7 +9,7 @@ static inline double conversioneInRadianti(double degree){
 void BuildProiettile(Proiettile *p, float directionDegree, Vector2 speed, Vector2 position){
     float totSpeed = sqrt(speed.x * speed.x + speed.y * speed.y);
 
-    totSpeed += 70;
+    totSpeed += 280;
 
     p->directionDegree = directionDegree;
     p->size = STANDARD_BULLET_SIZE;
