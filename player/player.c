@@ -102,5 +102,5 @@ void explodePlayer(Player* player, float *animationProgress){
     float explosionRadius = EXPLOSION_RADIUS * (0.04f + 0.96f * (*animationProgress) / 1000);
    
     DrawCircle(player->completeJet.position.x, player->completeJet.position.y, explosionRadius, RED);
-    DrawText(TextFormat("size: %d", &explosionRadius), 50, 200, 30, PURPLE);
+    //DrawText(TextFormat("size: %d", &explosionRadius), 50, 200, 30, PURPLE);
 }

@@ -128,8 +128,9 @@ void updateMisslePos(Missle *missle){
     missle->position.y += missle->speed.y / FPS;
 
     updateTrianglePos(&missle->triangolo, missle->speed, missle->position);
+    /*
     DrawText(TextFormat("target degree: %.0f", targetDegree), 20, 10, 30, RED);
-    DrawText(TextFormat("actualDegree: %.0f", actualDegree), 20, 50, 30, RED);
+    DrawText(TextFormat("actualDegree: %.0f", actualDegree), 20, 50, 30, RED);*/
 
     Vector2 speed = missle->speed;
 
@@ -143,8 +144,8 @@ void updateMisslePos(Missle *missle){
 
     float degreeRotated = (missle->turningCapacity / ratio) / 15;
 
-    DrawText(TextFormat("totSpeed: %.3f", totSpeed), 20, 90, 30, RED);
-    DrawText(TextFormat("Turn capacity: %.4f", degreeRotated), 20, 120, 30, PURPLE);
+    //DrawText(TextFormat("totSpeed: %.3f", totSpeed), 20, 90, 30, RED);
+    //rawText(TextFormat("Turn capacity: %.4f", degreeRotated), 20, 120, 30, PURPLE);
 }
 
 bool checkMissleHit(Missle* missle){
@@ -164,7 +165,7 @@ void explodeMissle(Missle* missle){
     float progress = missle->animationProgress / MISSLE_EXPLOSION_MS;
     float explosionRadius = MISSLE_EXPLOSION_RADIUS * (0.4f + 0.6f * progress);
 
-    DrawText("esplosione", 10, 10, 10, RED);
+    //DrawText("esplosione", 10, 10, 10, RED);
     DrawCircle(missle->position.x, missle->position.y, explosionRadius, ORANGE);
 
     missle->animationProgress += GetFrameTime() * 1000.0f;

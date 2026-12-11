@@ -175,7 +175,7 @@ int main(){
             }
             if(IsKeyDown(KEY_R))resetta_gioco(&game);
             
-            DrawText(TextFormat("Y pos: %.2f", menu.selectorCoolDown), 20, 10, 30, RED);
+            
             if(player1->completeJet.resistenzaAttuale > 0){
                 if(IsKeyDown(KEY_S)) {rallenta(&player1->completeJet); player1->completeJet.airBraking = true;}
                 if(IsKeyDown(KEY_W)) {accellera(&player1->completeJet); showEngineFlames(&player1->completeJet);}
