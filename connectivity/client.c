@@ -1,0 +1,219 @@
+#include "client.h"
+
+ClientConn createClientConn(){
+    ClientConn newConn = {0};
+
+    if(WSAStartup(MAKEWORD(2, 2), &newConn.wsa) != 0){
+        printf("errore wsastartup\n");
+    }
+
+    newConn.sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+
+    if(newConn.sock = INVALID_SOCKET){
+        printf("errore socket: %d\n", WSAGetLastError());
+        WSACleanup();
+    }
+
+    memset(&newConn.server_addr, 0, sizeof(newConn.server_addr));
+    newConn.server_addr.sin_family = AF_INET;
+    newConn.server_addr.sin_port = htons(PORT);
+
+    return newConn;
+}
+
+ClientConn enstablishConnection(ClientConn conn, char* clientIp, char* serverIp){
+    if(strcmp(clientIp, serverIp)){
+        serverIp = IP_LOOPBACK;
+    }
+
+    //assegno l'ip confertito con inet_pton e verifico se è valido
+    if(inet_pton(AF_INET, serverIp, &conn.server_addr.sin_addr) != 1){
+        printf("ip invalido\n");
+        closesocket(conn.sock);
+        WSACleanup();
+    }
+}
+
+void sendJetInfo(ClientConn *conn, Player* player){
+    CompleteJet* c_jet = &player->completeJet;
+
+    //creo il buffer con tutti i dati da inviari
+    memset(conn->buffer, 0, 36);
+    memcpy(conn->buffer, player->name, 16);
+    memcpy(conn->buffer + 16, &c_jet->position.x, 4);
+    memcpy(conn->buffer + 20, &c_jet->position.y, 4);
+    memcpy(conn->buffer + 24, &c_jet->speed.x, 4);
+    memcpy(conn->buffer + 28, &c_jet->speed.y, 4);
+    memcpy(conn->buffer + 32, &c_jet->resistenzaAttuale, 4);   
+
+    //invio i dati
+    int sent = sendto(conn->sock, conn->buffer, 36, 0, (struct sockaddr *)&conn->server_addr, sizeof(conn->server_addr));
+
+    //verifica dell'errore
+    if(sent == SOCKET_ERROR){
+        printf("Errore sendto(): %d\n", WSAGetLastError());
+        closesocket(conn->sock);
+        WSACleanup();
+        return 1;
+    }
+}
+
+void receiveJetInfo(ClientConn *conn, Player* player){
+    CompleteJet* c_jet = &player->completeJet;
+
+    memset(conn->buffer, 0, 36);
+
+    //ricevo i dati
+    int received = recvfrom(conn->sock, conn->buffer, 36 - 1, 0, NULL, NULL);
+
+    if(received == SOCKET_ERROR){
+        //errore
+        printf("recvfrom failed: %d\n", WSAGetLastError());
+    }else {
+        conn->buffer[received] = '\0';
+
+        //copio i dati nel player
+        memcpy(player->name, conn->buffer, 16);
+        memcpy(&c_jet->position.x, conn->buffer + 16, 4);
+        memcpy(&c_jet->position.y, conn->buffer + 20, 4);
+        memcpy(&c_jet->speed.x, conn->buffer + 24, 4);
+        memcpy(&c_jet->speed.y, conn->buffer + 28, 4);
+        memcpy(&c_jet->speed.y, conn->buffer + 32, 4);
+    }
+}
+
+
+/*ESSENZIALMENTE LA BIBBIA DA TENERE
+//assegno l'ip confertito con inet_pton e verifico se è valido
+int main(void){
+    WSADATA wsa;
+
+    //attiva winsock
+    if(WSAStartup(MAKEWORD(2, 2), &wsa) != 0){
+        printf("errore wsastartup\n");
+        return 1;
+    }
+
+    //creo il socket ipv4,e gli dico di usare datagrammi (tipico di udp) ,di tipo udp
+    SOCKET sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+
+    if(sock == INVALID_SOCKET){
+        printf("errore socket: %d\n", WSAGetLastError());
+        WSACleanup();
+        return 1;
+    }
+
+    //creo la structo per il server address, e la popolo con il tipo di connessione e assegno la porta con htons
+    struct sockaddr_in server_addr;
+    memset(&server_addr, 0, sizeof(server_addr));
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_port = htons(PORT);
+
+    //assegno l'ip confertito con inet_pton e verifico se è valido
+    if(inet_pton(AF_INET, SERVER_IP, &server_addr.sin_addr) != 1){
+        printf("ip invalido\n");
+        closesocket(sock);
+        WSACleanup();
+        return 1;
+    }
+
+    const char *msg = "ORCODIO DA C!";  //messaggio da inviare
+
+    //invio del messaggio pasando il socket, il messaggio, la lunghezza
+    //la flag (0), il sock_address in pratica il server, dimensione del server
+    int sent = sendto(sock, msg, (int)strlen(msg), 0, (struct sockaddr *)&server_addr, sizeof(server_addr));
+
+    //verifica dell'errore
+    if(sent == SOCKET_ERROR){
+        printf("Errore sendto(): %d\n", WSAGetLastError());
+        closesocket(sock);
+        WSACleanup();
+        return 1;
+    }
+
+    Player player1 = {0};
+    player1.speed.x++;
+    player1.speed.y++;
+    strcpy(player1.name, "Lore");
+    Player player2 = {0};
+    player2.speed.x += 2;
+    player2.speed.y += 2;
+    strcpy(player2.name, "Andi");
+
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "raylib [core] example - basic window");
+    SetTargetFPS(FPS);
+
+    while(!WindowShouldClose()){
+        
+
+    /*
+    while(1){
+        char info[128];
+        player1.position.x += player1.speed.x;
+        player1.position.y += player1.speed.y;
+        player2.position.x += player2.speed.x;
+        player2.position.y += player2.speed.y;
+
+        
+        snprintf(info, sizeof(info), "Player:%sspdx:%.4f,spdy:%.4f,posx:%.4f,posy:%.4f",player1.name, player1.speed.x, player1.speed.y, player1.position.x, player1.position.y); 
+        
+
+        int sent = sendto(sock, info, (int)strlen(info), 0, (struct sockaddr *)&server_addr, sizeof(server_addr));
+
+        //verifica dell'errore
+        if(sent == SOCKET_ERROR){
+            printf("Errore sendto(): %d\n", WSAGetLastError());
+            closesocket(sock);
+            WSACleanup();
+            return 1;
+        }
+
+        snprintf(info, sizeof(info), "Player:%sspdx:%.4f,spdy:%.4f,posx:%.4f,posy:%.4f",player2.name, player2.speed.x, player2.speed.y, player2.position.x, player2.position.y); 
+
+        sent = sendto(sock, info, (int)strlen(info), 0, (struct sockaddr *)&server_addr, sizeof(server_addr));
+
+        //verifica dell'errore
+        if(sent == SOCKET_ERROR){
+            printf("Errore sendto(): %d\n", WSAGetLastError());
+            closesocket(sock);
+            WSACleanup();
+            return 1;
+        }
+
+        if(player1.speed.x >= 200){
+            break;
+        }
+
+        Sleep(30);
+    }
+
+    while(1){
+        BeginDrawing(); 
+        ClearBackground(BLACK);
+        char buffer[BUF_SIZE] = {0};
+        int received = recvfrom(sock, buffer, sizeof(buffer) - 1, 0, NULL, NULL);
+
+        if(received == SOCKET_ERROR){
+            printf("recvfrom failed: %d\n", WSAGetLastError());
+        }else {
+            buffer[received] = '\0';
+            Player p = {0};
+            memcpy(p.name, buffer, 16);
+            memcpy(&p.position.x, buffer + 16, 4);
+            memcpy(&p.position.y, buffer + 20, 4);
+            memcpy(&p.speed.x, buffer + 24, 4);
+            memcpy(&p.speed.y, buffer + 28, 4);
+            printf("Python replied: %s - %0.2f - %0.2f - %0.2f - %0.2f\n", p.name, p.position.x, p.position.y, p.speed.x, p.speed.y);
+            DrawCircle(p.position.x, p.position.y, 5, RED);
+        } 
+        EndDrawing();       
+    }
+    
+    
+        //----------------------------------------------------------------------------------
+    }
+    
+
+    CloseWindow();
+}
+*/
