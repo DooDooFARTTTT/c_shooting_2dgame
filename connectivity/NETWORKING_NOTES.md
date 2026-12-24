@@ -14,23 +14,25 @@ UDP is lightweight, but it does not guarantee delivery or ordering. That is ofte
 
 ## What the current code sends
 
-In `client.c`, `Player` contains a position, a speed, and a fixed-size name:
+The active client sends a fixed-size binary player snapshot, not the C `Player` struct itself and not a text string. Both sides use this 40-byte layout:
 
-```c
-typedef struct Player {
-    Vector position;
-    Vector speed;
-    char name[16];
-} Player;
-```
+| Offset | Field | Type |
+| --- | --- | --- |
+| 0 | UTF-8 name, zero-padded | 16 bytes |
+| 16 | X position | 32-bit float |
+| 20 | Y position | 32-bit float |
+| 24 | X speed | 32-bit float |
+| 28 | Y speed | 32-bit float |
+| 32 | direction in degrees | 32-bit float |
+| 36 | hit points | 32-bit integer |
 
-The client formats these fields as text with `snprintf`, then sends the characters with `sendto`. The `char info[128]` array is the buffer capacity; the message length is `strlen(info)`. The C struct itself is not being sent.
+Python uses the `'<16sfffffi'` format: the `<` means little-endian, with standard field sizes and no padding. C copies each field into the same offsets. Keep both implementations in sync when changing this layout.
 
-The client currently sends one message for each player on each loop. Its `Sleep(30)` pauses for about 30 milliseconds, so the loop aims for roughly 33 updates per second, plus processing time—not 60 updates per second. The address `127.0.0.1` means the receiver is on the same computer.
+The server keys players by the sender's `(IP, port)` pair and forwards each snapshot to the other known clients. It does not echo a client's own snapshot back to that client. The C game checks for incoming data without blocking its game loop; it draws a remote snapshot only when a complete one is available.
 
-Python receives bytes. The existing `data.decode()` turns those bytes into a string, which it currently prints. To parse fields, the sender and receiver need an unambiguous shared format. Delimiters are important: for example, separate fields with commas rather than joining a name directly to a field label.
+Python validates the datagram length and player-name encoding. Invalid packets are reported and ignored instead of stopping the server.
 
-One possible text format is:
+For a human-readable protocol while experimenting, one possible text format is:
 
 ```text
 PLAYER,Lore,1.0000,1.0000,12.0000,8.0000
@@ -83,7 +85,7 @@ For a UDP socket, use `sendto(payload, addr)`. `sendall` is for stream sockets s
 
 ## Replying from Python to C
 
-A simple request-and-reply flow is:
+A simple request-and-reply flow can be used for a separate test:
 
 1. C sends a datagram to Python's port `10000` with `sendto`.
 2. Python receives it with `recvfrom`; the returned `addr` identifies that C socket.
@@ -111,7 +113,7 @@ if (received == SOCKET_ERROR) {
 }
 ```
 
-`recvfrom` blocks until a datagram arrives. Therefore, Python must send a reply for each C receive that is waiting. Start Python before C for this simple test: if C sends before Python has bound its port, that first UDP datagram can be lost. In the current `client.c`, the one-time `"ORCODIO DA C!"` send is active, while the player-update loop is commented out; the later C receive loop waits for Python's reply to that first message.
+`recvfrom` blocks until a datagram arrives. In the current game, Python's server receives updates and forwards them only to other clients; it does not send a reply to the same client. The C side therefore polls for replies rather than waiting inside `recvfrom`. Start Python before C: if C sends before Python has bound its port, that first UDP datagram can be lost.
 
 ## Bullets: send spawn events
 

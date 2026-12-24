@@ -11,7 +11,7 @@
 
 typedef struct ClientConn ClientConn;
 
-void enstablishConnection(ClientConn* conn, char* clientIp, char* serverIp);
+void enstablishConnection(ClientConn* conn, char* serverIp);
 ClientConn *createClientConn();
 void sendJetInfo(ClientConn *conn, PlayerSnapshot* player);
-PlayerSnapshot receiveJetInfo(ClientConn *conn);
+int receiveJetInfo(ClientConn *conn, PlayerSnapshot *player);

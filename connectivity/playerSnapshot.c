@@ -11,9 +11,10 @@ PlayerSnapshot convertPlayerToSnapshot(void* p){
 
     strncpy(newPlayer.name, player->name, 16);
     newPlayer.posX = player->completeJet.position.x;
-    newPlayer.posX = player->completeJet.position.y;
+    newPlayer.posY = player->completeJet.position.y;
     newPlayer.speedX = player->completeJet.speed.x;
     newPlayer.speedY = player->completeJet.speed.y;
+    newPlayer.directionDegree = player->completeJet.directionDegree;
     newPlayer.hp = player->completeJet.resistenzaAttuale;
 
     return newPlayer;
@@ -21,5 +22,6 @@ PlayerSnapshot convertPlayerToSnapshot(void* p){
 
 void drawPlayerSnapshot(PlayerSnapshot* playerSnapshot){
     Triangolo triangolo = buildTriangle((Vector2){playerSnapshot->posX, playerSnapshot->posY}, 10);
+    rotate_triangolo(&triangolo, (Vector2){playerSnapshot->posX, playerSnapshot->posY}, playerSnapshot->directionDegree);
     disegnaTriangolo(&triangolo, RED);
 }

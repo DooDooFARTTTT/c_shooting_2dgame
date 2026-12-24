@@ -2,6 +2,7 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <windows.h>
+#include <stdlib.h>
 
 typedef struct ClientConn{
     WSADATA wsa;
@@ -12,16 +13,33 @@ typedef struct ClientConn{
 
 ClientConn* createClientConn(){
     ClientConn *newConn = malloc(sizeof(ClientConn));
+    if(newConn == NULL){
+        printf("Unable to allocate client connection\n");
+        return NULL;
+    }
 
     if(WSAStartup(MAKEWORD(2, 2), &newConn->wsa) != 0){
         printf("errore wsastartup\n");
+        free(newConn);
+        return NULL;
     }
 
     newConn->sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
 
-    if(newConn->sock = INVALID_SOCKET){
+    if(newConn->sock == INVALID_SOCKET){
         printf("errore socket: %d\n", WSAGetLastError());
         WSACleanup();
+        free(newConn);
+        return NULL;
+    }
+
+    u_long nonblocking = 1;
+    if(ioctlsocket(newConn->sock, FIONBIO, &nonblocking) == SOCKET_ERROR){
+        printf("ioctlsocket failed: %d\n", WSAGetLastError());
+        closesocket(newConn->sock);
+        WSACleanup();
+        free(newConn);
+        return NULL;
     }
 
     memset(&newConn->server_addr, 0, sizeof(newConn->server_addr));
@@ -31,10 +49,7 @@ ClientConn* createClientConn(){
     return newConn;
 }
 
-void enstablishConnection(ClientConn* conn, char* clientIp, char* serverIp){
-    if(strcmp(clientIp, serverIp)){
-        serverIp = IP_LOOPBACK;
-    }
+void enstablishConnection(ClientConn* conn, char* serverIp){
 
     //assegno l'ip confertito con inet_pton e verifico se è valido
     if(inet_pton(AF_INET, serverIp, &conn->server_addr.sin_addr) != 1){
@@ -46,16 +61,17 @@ void enstablishConnection(ClientConn* conn, char* clientIp, char* serverIp){
 
 void sendJetInfo(ClientConn *conn, PlayerSnapshot* player){
     //creo il buffer con tutti i dati da inviari
-    memset(conn->buffer, 0, 36);
+    memset(conn->buffer, 0, 40);
     memcpy(conn->buffer, player->name, 16);
     memcpy(conn->buffer + 16, &player->posX, 4);
     memcpy(conn->buffer + 20, &player->posY, 4);
     memcpy(conn->buffer + 24, &player->speedX, 4);
     memcpy(conn->buffer + 28, &player->speedY, 4);
-    memcpy(conn->buffer + 32, &player->hp, 4);   
+    memcpy(conn->buffer + 32, &player->directionDegree, 4);
+    memcpy(conn->buffer + 36, &player->hp, 4);
 
     //invio i dati
-    int sent = sendto(conn->sock, conn->buffer, 36, 0, (struct sockaddr *)&conn->server_addr, sizeof(conn->server_addr));
+    int sent = sendto(conn->sock, conn->buffer, 40, 0, (struct sockaddr *)&conn->server_addr, sizeof(conn->server_addr));
 
     //verifica dell'errore
     if(sent == SOCKET_ERROR){
@@ -65,29 +81,34 @@ void sendJetInfo(ClientConn *conn, PlayerSnapshot* player){
     }
 }
 
-PlayerSnapshot receiveJetInfo(ClientConn *conn){
-    PlayerSnapshot player = {0};
-    memset(conn->buffer, 0, 36);
+int receiveJetInfo(ClientConn *conn, PlayerSnapshot *player){
+    memset(conn->buffer, 0, 40);
 
     //ricevo i dati
-    int received = recvfrom(conn->sock, conn->buffer, 36 - 1, 0, NULL, NULL);
+    int received = recvfrom(conn->sock, conn->buffer, 40, 0, NULL, NULL);
 
     if(received == SOCKET_ERROR){
-        //errore
-        printf("recvfrom failed: %d\n", WSAGetLastError());
-    }else {
-        conn->buffer[received] = '\0';
-
-        //copio i dati nel player
-        memcpy(player.name, conn->buffer, 16);
-        memcpy(&player.posX, conn->buffer + 16, 4);
-        memcpy(&player.posY, conn->buffer + 20, 4);
-        memcpy(&player.speedX, conn->buffer + 24, 4);
-        memcpy(&player.speedY, conn->buffer + 28, 4);
-        memcpy(&player.hp, conn->buffer + 32, 4);
+        int error = WSAGetLastError();
+        if(error != WSAEWOULDBLOCK){
+            printf("recvfrom failed: %d\n", error);
+        }
+        return 0;
+        
+    }else if(received != 40){
+        printf("Unexpected player packet size: %d bytes\n", received);
+        return 0;
     }
 
-    return player;
+    //copio i dati nel player
+    memset(player, 0, sizeof(*player));
+    memcpy(player->name, conn->buffer, 16);
+    memcpy(&player->posX, conn->buffer + 16, 4);
+    memcpy(&player->posY, conn->buffer + 20, 4);
+    memcpy(&player->speedX, conn->buffer + 24, 4);
+    memcpy(&player->speedY, conn->buffer + 28, 4);
+    memcpy(&player->directionDegree, conn->buffer + 32, 4);
+    memcpy(&player->hp, conn->buffer + 36, 4);
+    return 1;
 }
 
 

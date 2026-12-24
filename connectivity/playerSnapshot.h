@@ -7,6 +7,7 @@ typedef struct PlayerSnapshot{
     float posY;
     float speedX;
     float speedY;
+    float directionDegree;
 }PlayerSnapshot;
 
 void drawPlayerSnapshot(PlayerSnapshot* playerSnapshot);

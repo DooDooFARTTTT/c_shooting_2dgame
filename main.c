@@ -130,6 +130,10 @@ int main(){
     players[1] = player2;
     
     ClientConn* conn = createClientConn();
+    if(conn == NULL){
+        CloseWindow();
+        return 1;
+    }
 
     bool inMenu = true;
     
@@ -145,7 +149,7 @@ int main(){
                 if(IsKeyDown(KEY_ENTER)){
                     switch (menu.optionSelected){
                     case Play:
-                        enstablishConnection(conn, "127.0.0.1", "127.0.0.1"); 
+                        enstablishConnection(conn, "192.168.1.160");
                         gameInit(&game, players, 2);
                         inMenu = false;
                         break;
@@ -196,11 +200,16 @@ int main(){
                 if(IsKeyDown(KEY_KP_ENTER)) sparaMissile(&player2->completeJet, &player1->completeJet.position);
             }
 
-            if(IsKeyDown(KEY_LEFT_CONTROL)){
+            if(1 > 0/*IsKeyDown(KEY_LEFT_CONTROL*/){
                 PlayerSnapshot pClient = convertPlayerToSnapshot(player1);
                 sendJetInfo(conn, &pClient);
-                PlayerSnapshot p = receiveJetInfo(conn);
-                drawPlayerSnapshot(&p); 
+                PlayerSnapshot p = {0};
+                if(receiveJetInfo(conn, &p)){
+                    drawPlayerSnapshot(&p);
+                    DrawText(pClient.name, 400, 50, 12, PURPLE);
+                }
+
+                
             }
 
             updateGamePositions(&game);
