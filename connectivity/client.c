@@ -1,50 +1,58 @@
 #include "client.h"
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
 
-ClientConn createClientConn(){
-    ClientConn newConn = {0};
+typedef struct ClientConn{
+    WSADATA wsa;
+    SOCKET sock; 
+    struct sockaddr_in server_addr;
+    char buffer[BUF_SIZE];
+}ClientConn;
 
-    if(WSAStartup(MAKEWORD(2, 2), &newConn.wsa) != 0){
+ClientConn* createClientConn(){
+    ClientConn *newConn = malloc(sizeof(ClientConn));
+
+    if(WSAStartup(MAKEWORD(2, 2), &newConn->wsa) != 0){
         printf("errore wsastartup\n");
     }
 
-    newConn.sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    newConn->sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
 
-    if(newConn.sock = INVALID_SOCKET){
+    if(newConn->sock = INVALID_SOCKET){
         printf("errore socket: %d\n", WSAGetLastError());
         WSACleanup();
     }
 
-    memset(&newConn.server_addr, 0, sizeof(newConn.server_addr));
-    newConn.server_addr.sin_family = AF_INET;
-    newConn.server_addr.sin_port = htons(PORT);
+    memset(&newConn->server_addr, 0, sizeof(newConn->server_addr));
+    newConn->server_addr.sin_family = AF_INET;
+    newConn->server_addr.sin_port = htons(PORT);
 
     return newConn;
 }
 
-ClientConn enstablishConnection(ClientConn conn, char* clientIp, char* serverIp){
+void enstablishConnection(ClientConn* conn, char* clientIp, char* serverIp){
     if(strcmp(clientIp, serverIp)){
         serverIp = IP_LOOPBACK;
     }
 
     //assegno l'ip confertito con inet_pton e verifico se è valido
-    if(inet_pton(AF_INET, serverIp, &conn.server_addr.sin_addr) != 1){
+    if(inet_pton(AF_INET, serverIp, &conn->server_addr.sin_addr) != 1){
         printf("ip invalido\n");
-        closesocket(conn.sock);
+        closesocket(conn->sock);
         WSACleanup();
     }
 }
 
-void sendJetInfo(ClientConn *conn, Player* player){
-    CompleteJet* c_jet = &player->completeJet;
-
+void sendJetInfo(ClientConn *conn, PlayerSnapshot* player){
     //creo il buffer con tutti i dati da inviari
     memset(conn->buffer, 0, 36);
     memcpy(conn->buffer, player->name, 16);
-    memcpy(conn->buffer + 16, &c_jet->position.x, 4);
-    memcpy(conn->buffer + 20, &c_jet->position.y, 4);
-    memcpy(conn->buffer + 24, &c_jet->speed.x, 4);
-    memcpy(conn->buffer + 28, &c_jet->speed.y, 4);
-    memcpy(conn->buffer + 32, &c_jet->resistenzaAttuale, 4);   
+    memcpy(conn->buffer + 16, &player->posX, 4);
+    memcpy(conn->buffer + 20, &player->posY, 4);
+    memcpy(conn->buffer + 24, &player->speedX, 4);
+    memcpy(conn->buffer + 28, &player->speedY, 4);
+    memcpy(conn->buffer + 32, &player->hp, 4);   
 
     //invio i dati
     int sent = sendto(conn->sock, conn->buffer, 36, 0, (struct sockaddr *)&conn->server_addr, sizeof(conn->server_addr));
@@ -54,13 +62,11 @@ void sendJetInfo(ClientConn *conn, Player* player){
         printf("Errore sendto(): %d\n", WSAGetLastError());
         closesocket(conn->sock);
         WSACleanup();
-        return 1;
     }
 }
 
-void receiveJetInfo(ClientConn *conn, Player* player){
-    CompleteJet* c_jet = &player->completeJet;
-
+PlayerSnapshot receiveJetInfo(ClientConn *conn){
+    PlayerSnapshot player = {0};
     memset(conn->buffer, 0, 36);
 
     //ricevo i dati
@@ -73,13 +79,15 @@ void receiveJetInfo(ClientConn *conn, Player* player){
         conn->buffer[received] = '\0';
 
         //copio i dati nel player
-        memcpy(player->name, conn->buffer, 16);
-        memcpy(&c_jet->position.x, conn->buffer + 16, 4);
-        memcpy(&c_jet->position.y, conn->buffer + 20, 4);
-        memcpy(&c_jet->speed.x, conn->buffer + 24, 4);
-        memcpy(&c_jet->speed.y, conn->buffer + 28, 4);
-        memcpy(&c_jet->speed.y, conn->buffer + 32, 4);
+        memcpy(player.name, conn->buffer, 16);
+        memcpy(&player.posX, conn->buffer + 16, 4);
+        memcpy(&player.posY, conn->buffer + 20, 4);
+        memcpy(&player.speedX, conn->buffer + 24, 4);
+        memcpy(&player.speedY, conn->buffer + 28, 4);
+        memcpy(&player.hp, conn->buffer + 32, 4);
     }
+
+    return player;
 }
 
 

@@ -8,6 +8,7 @@
 #include "jetParts/jetParts.h"
 #include "game/game.h"
 #include "menu/menu.h"
+#include "connectivity/client.h"
 
 #include <stdlib.h>
 
@@ -128,7 +129,7 @@ int main(){
     players[0] = player1;
     players[1] = player2;
     
-    
+    ClientConn* conn = createClientConn();
 
     bool inMenu = true;
     
@@ -144,6 +145,7 @@ int main(){
                 if(IsKeyDown(KEY_ENTER)){
                     switch (menu.optionSelected){
                     case Play:
+                        enstablishConnection(conn, "127.0.0.1", "127.0.0.1"); 
                         gameInit(&game, players, 2);
                         inMenu = false;
                         break;
@@ -194,7 +196,12 @@ int main(){
                 if(IsKeyDown(KEY_KP_ENTER)) sparaMissile(&player2->completeJet, &player1->completeJet.position);
             }
 
-            
+            if(IsKeyDown(KEY_LEFT_CONTROL)){
+                PlayerSnapshot pClient = convertPlayerToSnapshot(player1);
+                sendJetInfo(conn, &pClient);
+                PlayerSnapshot p = receiveJetInfo(conn);
+                drawPlayerSnapshot(&p); 
+            }
 
             updateGamePositions(&game);
             bulletCollisions(&game);

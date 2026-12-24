@@ -18,15 +18,62 @@ class playerInfo:
     directDegree: float
     hp: int
 
-def sendCPlayer(cSocket, addr, playerName, posX, posY, speedX, speedY):
-    dati = playerInfo(playerName, posX, posY, speedX, speedY) 
+def sendCPlayer(cSocket, addr, player):
 
-    serializedPlayerName = bytes(dati.name, "utf-8")
+    serializedPlayerName = bytes(player.name, "utf-8")
 
-    packed = struct.pack(format, serializedPlayerName, dati.posX, dati.posY, dati.speedX, dati.speedY)
+    packed = struct.pack(format, serializedPlayerName, player.posX, player.posY, player.speedX, player.speedY)
 
     cSocket.sendto(packed, addr)
 
+
+def receivePlayer(cSocket):
+    packet, addr = cSocket.recvfrom(1024)
+
+    unpacked = struct.unpack(format, packet)
+    return playerInfo(unpacked[0].strip(b'\x00').decode('utf-8'), unpacked[1], unpacked[2], unpacked[3], unpacked[4], unpacked[5], unpacked[6]), addr
+
+
+
+
+
+with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
+    server.bind(("0.0.0.0", 10000))
+
+    data, addr = server.recvfrom(1024)
+    print(data.decode())
+
+
+    
+    while True:
+        receivePlayer(server)
+        
+
+players = {} #(ip) -> player
+knownIp = ["127.0.0.1"]
+
+with socker.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
+    server.bind(("0.0.0.0", 10000))
+
+    while True:
+        playerSnapshot, ipAdd = receivePlayer(server)
+
+        if addr not in knownIp:
+            knownIp.append(addr)
+
+        players[ipAdd] = playerSnapshot
+
+        for addr in knownIp:
+            if addr == ipAdd:
+                continue
+
+            sendCPlayer(server, addr, players[addr])
+
+
+
+
+
+'''   
 #"Player:%sspdx:%.4f,spdy:%.4f,posx:%.4f,posy:%.4f"
 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
     server.bind(("0.0.0.0", 10000))
@@ -34,10 +81,10 @@ with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
     data, addr = server.recvfrom(1024)
     print(data.decode())
 
-    '''
+    
     while True
         data, addr = server.recvfrom(1024)
-        print(data.decode())'''
+        print(data.decode())
 
 
     nomePlayer = "lore"
@@ -53,7 +100,7 @@ with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
         sendCPlayer(server, addr, nomePlayer, posx, posy, speedx, speedy)
         time.sleep(0.030)
 
-'''
+
     while True:
         posx += speedx
         posy += speedy
@@ -64,5 +111,6 @@ with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as server:
             f"posx:{posx},posy:{posy}"
         )
         server.sendto(reply.encode("utf-8"), addr)
-        time.sleep(0.030)'''
+        time.sleep(0.030)
 
+'''

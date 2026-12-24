@@ -22,10 +22,13 @@
                 "phisic\\phisic.c",
                 "missle\\missle.c",
                 "menu\\menu.c",
+                "connectivity\\client.c",
+                "connectivity\\playerSnapshot.c",
                 "C:\\raylib\\raylib\\src\\libraylib.a",
                 "-lopengl32",
                 "-lgdi32",
                 "-lwinmm",
+                "-lws2_32",
                 "-o",
                 "${workspaceFolder}\\main.exe"
             ],
